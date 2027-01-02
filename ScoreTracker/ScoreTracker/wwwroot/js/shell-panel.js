@@ -4,6 +4,7 @@
 
     const PAUSE_BEFORE_ASKING_FOR_PEOPLE = 250;
     const LONGEST_WAIT_FOR_A_FILE = 10_000;
+    const TIME_FOR_A_PRESS_TO_LAND = 100;
     const PAGES_WHEN_NOTHING_IS_FOUND = 4;
     const NONE = -1;
     const TIER_LISTS = 'tier-lists';
@@ -44,13 +45,13 @@
 
     const slots = [...document.querySelectorAll('[data-panel=slot]')];
     const withItsEnd = path => `${path.replace(/\/+$/, '')}/`.toLowerCase();
+    const addressesOf = slot => [slot.pathname, ...slot.dataset.also?.split(' ') ?? []].map(withItsEnd);
     let address = location.href;
 
     function markTheSlot() {
         const at = withItsEnd(location.pathname);
         for (const slot of slots) {
-            const own = withItsEnd(slot.pathname);
-            if (own === '/' ? at === own : at.startsWith(own)) slot.setAttribute('aria-current', 'page');
+            if (addressesOf(slot).some(own => own === '/' ? at === own : at.startsWith(own))) slot.setAttribute('aria-current', 'page');
             else slot.removeAttribute('aria-current');
         }
     }
@@ -126,6 +127,23 @@
     const ballOfChart = chart => hasABall(chart) ? drawBall({ kind: chart.type, level: chart.level, to: chart.to, glow: chart.glow }) : drawName(chart);
     const ballOfFolder = ({ side, level, to }) => drawBall({ kind: `folder-${side}`, level, to });
 
+    const written = (number, { language }) => number.toLocaleString(language, { useGrouping: 'always' });
+
+    function fillHowMany(row, number, index) {
+        const many = part(row, 'many');
+        many.textContent = say(number === 1 ? many.dataset.one : many.dataset.more, written(number, index));
+    }
+
+    function drawArtist(artist, isAnswer, typed, index) {
+        const row = empty(artist.kind);
+        const { as, answer } = part(row, 'line').dataset;
+        part(row, 'fan').append(...artist.songs.map(song => Object.assign(empty('fan'), { src: song.picture })));
+        fill(row, 'name', artist.name);
+        fill(row, 'line', artist.only ?? (artist.word ? say(as, artist.word) : isAnswer && answer));
+        fillHowMany(row, artist.made, index);
+        return leadTo(row, artist.to);
+    }
+
     const idOf = row => row.kind === 'community' ? `community:${row.name}` : row.id;
 
     const draw = {
@@ -162,9 +180,31 @@
             fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
             fill(row, 'without', song.without && say(part(row, 'without').dataset.text, song.without));
             fill(row, 'more', more > 0 && `+${more}`);
+            if (facts.elsewhere) fill(row, 'by', song.by);
             part(row, 'balls').prepend(...charts.map(ballOfChart));
             row.dataset.wanted = charts.indexOf(song.chart);
-            return leadTo(row, (song.chart ?? charts[0]).to);
+            return leadTo(row, facts.elsewhere ? song.page : (song.chart ?? charts[0]).to);
+        },
+        other(song, isAnswer, typed) {
+            const row = empty('other');
+            const jacket = part(row, 'jacket');
+            const on = part(row, 'on');
+            jacket.src = song.picture;
+            jacket.nextElementSibling.dataset.first = firstLetterOf(song.name, ANY_LETTER);
+            fill(row, 'name', song.name);
+            fill(row, 'korean', (isKorean || HANGUL.test(typed)) && song.korean);
+            on.textContent = !song.year ? song.mix : song.by ? say(on.dataset.by, song.mix, song.year, song.by) : say(on.dataset.text, song.mix, song.year);
+            return leadTo(row, song.page);
+        },
+        'song-artist': drawArtist,
+        'step-artist': drawArtist,
+        'mix-page'(mix, isAnswer, typed, index) {
+            const row = empty('mix-page');
+            if (mix.logo) part(row, 'year').replaceWith(empty(`logo-${mix.logo}`));
+            else part(row, 'year').textContent = mix.year;
+            fill(row, 'name', mix.name);
+            fillHowMany(row, mix.songs, index);
+            return leadTo(row, mix.to);
         },
         community(community) {
             const row = empty('community');
@@ -237,6 +277,12 @@
         throw error;
     });
 
+    let readingElsewhere = null;
+    const readElsewhere = () => readingElsewhere ??= Promise.all([readFiles(), read(facts.elsewhere)]).then(([index, file]) => index.learn(file)).catch(error => {
+        readingElsewhere = null;
+        throw error;
+    });
+
     async function askForPeople(name, signal) {
         const answer = await fetch(facts.people, { method: 'POST', body: new URLSearchParams({ name }), signal });
         if (!answer.ok) throw new Error(`${facts.people} answered ${answer.status}`);
@@ -282,6 +328,7 @@
         const emptyTheBox = piece('empty', box);
 
         let index = null;
+        let elsewhere = facts.elsewhere ? {} : undefined;
         let people;
         let asking = null;
         let pause = 0;
@@ -293,6 +340,9 @@
         let isWaiting = false;
         let takesTheFirst = false;
         let drawings = 0;
+        let first = NONE;
+        let isPressed = false;
+        let afterThePress = null;
 
         const text = () => input.value.trim();
         const ballsOf = row => [...row?.querySelectorAll('.sh-ball') ?? []];
@@ -391,9 +441,10 @@
         function drawSection({ kind, rows: found, all }, typed) {
             const section = empty(kind);
             section.append(...found.map(row => draw[row.kind](row, false, typed, index, mostBalls)));
-            if (kind !== 'songs') return section;
-            if (all) Object.assign(part(section, 'all'), { href: all.to, textContent: say(part(section, 'all').dataset.text, all.count) });
-            else part(section, 'all').remove();
+            const link = part(section, 'all');
+            if (!link) return section;
+            if (all) Object.assign(link, { href: all.to, textContent: say(all.isOfSongs ? link.dataset.songs : link.dataset.text, written(all.count, index)) });
+            else link.remove();
             return section;
         }
 
@@ -427,10 +478,11 @@
                 return 0;
             }
 
-            const { mixes, answer, sections, isClosest, isNothing } = index.ask(typed, people);
+            const { mixes, answer, sections, isClosest, isNowhereHere, isNothing } = index.ask(typed, people, elsewhere);
             const parts = [
                 ...mixes.map(mix => () => draw.mix(mix)),
                 ...answer ? [() => drawAnswer(answer, typed)] : [],
+                ...isNowhereHere ? [() => empty('nothing-here')] : [],
                 ...sections.map(section => () => drawSection(section, typed)),
                 ...people ? [] : [drawWhyNobodyIsThere]
             ];
@@ -440,10 +492,12 @@
             const nobodyKnows = isNothing && people !== null;
             showStart(nobodyKnows ? PAGES_WHEN_NOTHING_IS_FOUND : 0);
             if (isClosest || nobodyKnows) {
-                const [before, after] = nothing.dataset.text.split('{0}');
+                const [before, after] = (elsewhere?.hasFailed ? nothing.dataset.onTheMix : nothing.dataset.text).split('{0}');
                 const name = document.createElement('b');
+                const closest = document.createElement('span');
                 name.textContent = typed;
-                nothing.replaceChildren(before, name, isClosest ? `${after} ${nothing.dataset.closest}` : after);
+                closest.textContent = nothing.dataset.closest;
+                nothing.replaceChildren(before, name, ...isClosest ? [`${after} `, closest] : [after]);
                 nothing.hidden = false;
             }
             return mixes.length;
@@ -456,7 +510,7 @@
 
         function redraw(keepsTheMark, addsPeople = false) {
             const kept = [marked, ball];
-            const at = show(addsPeople);
+            const at = first = show(addsPeople);
             countRows(addsPeople);
             mark(...keepsTheMark ? kept : [at]);
             light(Boolean(text()));
@@ -464,7 +518,7 @@
         }
 
         function take(row = rows[marked]) {
-            (ball === NONE ? linkOf(row) : ballsOf(row)[ball]).click();
+            (ballsOf(row)[ball === NONE ? Number(row.dataset.wanted ?? NONE) : ball] ?? linkOf(row)).click();
         }
 
         function forget(row) {
@@ -506,6 +560,41 @@
             redraw(false);
             const hasTheFirst = text() || recent.hasChildNodes();
             if (takesOne && hasTheFirst && rows[marked]) take();
+            else takesTheFirst = takesOne && Boolean(elsewhere?.isComing);
+        }
+
+        function drawWhatIsElsewhere(file) {
+            const [row, was, takesOne] = [rows[marked], ball, takesTheFirst];
+            const hasTheFocus = Boolean(row) && row === document.activeElement;
+            const stays = row && (hasTheFocus || marked !== first || ball !== NONE) && linkOf(row).href;
+            elsewhere = file;
+            if (!index || !text()) return;
+            takesTheFirst = false;
+            redraw(false);
+            const at = stays ? rows.findIndex(each => linkOf(each).href === stays) : NONE;
+            if (at !== NONE) mark(at, was);
+            if (hasTheFocus) rows[marked]?.focus({ preventScroll: true });
+            if (takesOne && rows[marked]) take();
+        }
+
+        function bringWhatIsElsewhere() {
+            if (!elsewhere || elsewhere.isComing || elsewhere.others) return;
+            elsewhere = { isComing: true };
+            readElsewhere().catch(() => ({ hasFailed: true })).then(file => {
+                const arrive = () => drawWhatIsElsewhere(file);
+                if (isPressed) afterThePress = arrive;
+                else arrive();
+            });
+        }
+
+        function letGo() {
+            if (!isPressed) return;
+            isPressed = false;
+            setTimeout(() => {
+                if (isPressed) return;
+                afterThePress?.();
+                afterThePress = null;
+            }, TIME_FOR_A_PRESS_TO_LAND);
         }
 
         function prepare() {
@@ -518,6 +607,7 @@
             hasMoved = false;
             takesTheFirst = false;
             prepare();
+            if (text()) bringWhatIsElsewhere();
             lookForPeople();
             redraw(false);
         }
@@ -555,7 +645,7 @@
                 ArrowLeft: () => moveBall(-1),
                 Enter: () => {
                     if (rows[marked]) take();
-                    else takesTheFirst = isWaiting;
+                    else takesTheFirst = isWaiting || Boolean(text() && elsewhere?.isComing);
                 },
                 Delete: () => !input.value && forget(rows[marked])
             };
@@ -570,6 +660,8 @@
         box.addEventListener('keydown', onKey);
         answers.addEventListener('keydown', onKey);
         answers.addEventListener('mousedown', event => event.preventDefault());
+        answers.addEventListener('pointerdown', () => { isPressed = true; });
+        for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, letGo);
         theImport?.addEventListener('mousedown', event => {
             if (!isTextBox(event.target)) event.preventDefault();
         });

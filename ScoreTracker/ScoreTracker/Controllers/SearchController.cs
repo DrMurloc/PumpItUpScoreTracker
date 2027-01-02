@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Net.Http.Headers;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Commands;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
@@ -14,7 +16,7 @@ namespace ScoreTracker.Web.Controllers;
 
 [Route("Search")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public sealed class SearchController(SearchFiles files, SearchPeople people, IMediator mediator) : Controller
+public sealed class SearchController(SearchFiles files, SearchPeople people, IMediator mediator, FeatureGate features, IFeatureToggleReader toggles) : Controller
 {
     private const int LongestQuestion = 2048;
     private const string JsonFile = "application/json; charset=utf-8";
@@ -31,6 +33,15 @@ public sealed class SearchController(SearchFiles files, SearchPeople people, IMe
         if (!ChartSlugs.TryParseMixSlug(mix, out var asked)) return NotFound();
 
         return Answer(await files.Songs(asked, cancellationToken), hash, "public");
+    }
+
+    [HttpGet("Elsewhere/{mix}")]
+    public async Task<IActionResult> Elsewhere(string mix, CancellationToken cancellationToken)
+    {
+        if (!ChartSlugs.TryParseMixSlug(mix, out var asked)) return NotFound();
+
+        Response.Headers.CacheControl = toggles.IsOnFor(FeatureToggle.EveryMix, null) ? "public, max-age=86400" : "no-store";
+        return features.IsOn(FeatureToggle.EveryMix) ? Sent(await files.Elsewhere(asked, cancellationToken)) : NotFound();
     }
 
     [HttpGet("Destinations/{mix}/{language}/{hash}")]
@@ -88,6 +99,11 @@ public sealed class SearchController(SearchFiles files, SearchPeople people, IMe
     private FileContentResult Answer(SearchFile file, string hash, string keptBy)
     {
         Response.Headers.CacheControl = hash == file.Hash ? $"{keptBy}, max-age=31536000, immutable" : "no-store";
+        return Sent(file);
+    }
+
+    private FileContentResult Sent(SearchFile file)
+    {
         if (file.Packed == null) return File(file.Content, JsonFile);
         Response.Headers.Vary = HeaderNames.AcceptEncoding;
         if (!TakesGzip()) return File(file.Content, JsonFile);

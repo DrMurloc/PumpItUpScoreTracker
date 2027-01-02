@@ -324,6 +324,25 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Theory]
+    [InlineData("", "Charts")]
+    [InlineData("&onemix", null)]
+    [Trait("Verifies", "NAV-012")]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task ChartsIsMarkedOnTheListsBesideItForWhoSeesThem(string visitor, string? slot)
+    {
+        await OpenAsync($"/WeeklyCharts?who=visitor{visitor}", width: Phone);
+        var marked = Slots.Locator("[aria-current=page]");
+        await Expect(marked).ToHaveTextAsync("Weekly");
+
+        foreach (var address in new[] { "/songs", "/Artists/banya", "/StepArtists", "/Mixes/phoenix-2/1.03.0" })
+        {
+            await Page.EvaluateAsync("address => { history.pushState(null, '', '/About'); history.pushState(null, '', address); }", address);
+            if (slot == null) await Expect(marked).ToHaveCountAsync(0);
+            else await Expect(marked).ToHaveTextAsync(slot);
+        }
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "NAV-028")]
     [Trait("Verifies", "NAV-029")]

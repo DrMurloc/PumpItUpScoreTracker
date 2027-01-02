@@ -1,7 +1,7 @@
 @namespace ScoreTracker.Web.Components
 
 <div class="sh-answers" data-panel="answers" data-clarity-mask="true" @attributes="More">
-    <p class="sh-say" role="status" data-panel="nothing" data-text="@L["Nothing is called “{0}” on {1}.", "{0}", Mix.GetName()]" data-closest="@L["Closest:"]" hidden></p>
+    <p class="sh-say" role="status" data-panel="nothing" data-text="@(Model.FindsEveryMix ? L["Nothing is called “{0}”, on any mix", "{0}"] : NothingHere)" data-on-the-mix="@(Model.FindsEveryMix ? NothingHere : null)" data-closest="@L["Closest:"]" hidden></p>
     <div role="listbox" id="@Id" aria-label="@L["Find a page, chart or player"]" data-panel="list">
         <div data-panel="recent"></div>
         <div role="group" aria-label="@L["Start here"]" data-panel="start">
@@ -31,5 +31,7 @@
 
     private MixEnum Mix => Model.Shell.CurrentMix;
 
-    private string[] Try => L["Try a song, a player, or a level like {0}", Hole].Value.Split(Hole);
+    private string NothingHere => L["Nothing is called “{0}” on {1}.", "{0}", Mix.GetName()];
+
+    private string[] Try => (Model.FindsEveryMix ? L["Try a song, an artist, a mix, or a level like {0}", Hole] : L["Try a song, a player, or a level like {0}", Hole]).Value.Split(Hole);
 }

@@ -12,7 +12,7 @@ addEventListener('pointerdown', e => { if (e.target.closest?.(`${BAR} .strip`)) 
 for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => window.pageDock?.hold(false));
 
 const showTheListOneIsOn = page => { const on = page.querySelector('.cl-tabs > [aria-current]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 16; };
-if (first) showTheListOneIsOn(first);
+showTheListOneIsOn(first ?? document);
 
 let typed = 0, isLeft = false;
 const isUnderADialog = () => history.state?.piuDialog !== undefined && document.querySelector('dialog:modal') !== null;

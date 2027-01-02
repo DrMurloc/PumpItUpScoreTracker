@@ -26,7 +26,7 @@
 <template data-empty="song">
     <PanelRow>
         <Slot><Jacket Song="AnySong" Size="ArtSize.Row" Eager="true" data-part="jacket" /></Slot>
-        <Beside><i data-part="korean" lang="ko"></i></Beside>
+        <Beside><i data-part="korean" lang="ko"></i>@if (FindsEveryMix) {<small data-part="by"></small>}</Beside>
         <End>
             <span class="sh-without" data-part="without" data-text="@L["Search: No {0}", "{0}"]"></span>
             <span class="sh-balls" data-part="balls"><span class="sh-more" data-part="more"></span></span>
@@ -64,13 +64,48 @@
     </template>
 }
 <template data-empty="ball"><a class="sh-ball" tabindex="-1"><span class="sh-chip" data-part="chip"></span></a></template>
-@foreach (var (kind, title) in new[] { ("recent-pages", L["Recent pages"]), ("recent-folders", L["Recent folders"]), ("pages", L["Pages"]), ("songs", L["Charts"]), ("communities", L["Communities"]), ("people", L["Players"]) })
+@foreach (var (kind, title) in Headings)
 {
     <template data-empty="@kind">
         <div role="group" aria-label="@title">
-            <h3 class="sh-head">@title.Value@if (kind == "songs") {<TextLink Href="/Charts" Quiet="true" data-part="all" data-text="@L["See all {0}", "{0}"]" />}</h3>
+            <h3 class="sh-head">@title@if (kind == "songs") {<TextLink Href="/Charts" Quiet="true" data-part="all" data-text="@L["See all {0}", "{0}"]" data-songs="@(FindsEveryMix ? L["Charts: See all {0}", "{0}"].Value : null)" />}@if (kind == "others") {<TextLink Href="/Songs" Quiet="true" data-part="all" data-text="@L["See {0} on All Mixes", "{0}"]" />}</h3>
         </div>
     </template>
+}
+@if (FindsEveryMix)
+{
+    <template data-empty="nothing-here"><p class="sh-say">@L["Nothing on {0}", Mix.GetName()]</p></template>
+    <template data-empty="other">
+        <PanelRow data-elsewhere>
+            <Slot><Jacket Song="AnySong" Size="ArtSize.Row" Eager="true" data-part="jacket" /></Slot>
+            <Beside><i data-part="korean" lang="ko"></i><small><PanelIcon Drawing="@Icons.Material.Filled.History" /><span data-part="on" data-text="@L["{0}, {1}", "{0}", "{1}"]" data-by="@L["{0}, {1} · {2}", "{0}", "{1}", "{2}"]"></span></small></Beside>
+        </PanelRow>
+    </template>
+    <template data-empty="song-artist">
+        <PanelRow>
+            <Slot><span class="sh-fan" data-part="fan"></span></Slot>
+            <Beside><small data-part="line" data-as="@L["as {0}", "{0}"]"></small></Beside>
+            <End><span class="sh-where" data-part="many" data-one="@L["Charts: {0} song", "{0}"]" data-more="@L["Charts: {0} songs", "{0}"]"></span></End>
+        </PanelRow>
+    </template>
+    <template data-empty="step-artist">
+        <PanelRow>
+            <Slot><span class="sh-fan" data-part="fan"></span></Slot>
+            <Beside><small data-part="line" data-as="@L["as {0}", "{0}"]" data-answer="@L["Charts: Step artist"]"></small></Beside>
+            <End><span class="sh-where" data-part="many" data-one="@L["{0} chart", "{0}"]" data-more="@L["{0} charts", "{0}"]"></span></End>
+        </PanelRow>
+    </template>
+    <template data-empty="fan"><Jacket Song="AnySong" Size="ArtSize.Row" Eager="true" /></template>
+    <template data-empty="mix-page">
+        <PanelRow>
+            <Slot><b class="sh-year" data-part="year"></b></Slot>
+            <Beside><small data-part="many" data-one="@L["Charts: {0} song", "{0}"]" data-more="@L["Charts: {0} songs", "{0}"]"></small></Beside>
+        </PanelRow>
+    </template>
+    @foreach (var mix in MixChoices.Primary)
+    {
+        <template data-empty="logo-@mix"><GameArt Art="ArtKind.Mix" Name="@mix.GetName()" Hidden="true" /></template>
+    }
 }
 <template data-empty="folders"><div role="group" aria-label="@L["Tier Lists"]"></div></template>
 <template data-empty="balls"><div class="sh-row" role="option" aria-selected="false" tabindex="-1" data-folders><span class="sh-balls" data-part="balls"></span></div></template>
@@ -91,6 +126,14 @@
     private bool _glows;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public bool FindsEveryMix { get; set; }
+
+    private IEnumerable<(string Kind, string Title)> Headings =>
+    [
+        ("recent-pages", L["Recent pages"]), ("recent-folders", L["Recent folders"]), ("pages", L["Pages"]), ("songs", L["Charts"]), ("communities", L["Communities"]), ("people", L["Players"]),
+        ..FindsEveryMix ? new (string, string)[] { ("others", L["On other mixes"]), ("song-artists", L["Song Artists"]), ("step-artists", L["Charts: Step Artists"]), ("mix-pages", L["Mixes"]) } : []
+    ];
 
     protected override async Task OnParametersSetAsync() => _glows = Mix.HasHardmode() && await DifficultyGlow.IsEnabled();
 

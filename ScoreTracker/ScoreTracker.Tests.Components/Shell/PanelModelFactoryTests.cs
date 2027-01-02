@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
@@ -176,6 +178,42 @@ public sealed class PanelModelFactoryTests : PanelTestBase
 
         Assert.Equal(entry == null ? Array.Empty<string>() : new[] { entry },
             model.Menu.SelectMany(group => group).Where(e => e.IsHere).Select(e => e.Id));
+    }
+
+    [Theory]
+    [InlineData("/Charts/phoenix-2/gargoyle/d22", true)]
+    [InlineData("/songs", true)]
+    [InlineData("/Songs/slam", true)]
+    [InlineData("/Artists/banya", true)]
+    [InlineData("/StepArtists", true)]
+    [InlineData("/Mixes/phoenix-2/1.03.0", true)]
+    [InlineData("/About", false)]
+    [Trait("Verifies", "NAV-012")]
+    public async Task ChartsInTheBottomNavIsMarkedOnEveryListBesideItAndOnTheirPages(string address, bool isMarked)
+    {
+        var charts = (await BuildAsync(isSignedIn: false, address: address)).Slots.Single(slot => slot.Id == "charts");
+
+        Assert.Equal((isMarked, "/Songs /Artists /StepArtists /Mixes"), (charts.IsHere, charts.AlsoAt));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task WhoDoesntSeeTheNewListsHasTheOldBottomNavAndNoThirdFileToAskFor()
+    {
+        Toggles.Set(FeatureToggle.EveryMix, FeatureState.SemiDark);
+
+        var model = await BuildAsync(isSignedIn: false, address: "/Songs");
+
+        Assert.Equal((false, null, null), (model.Slots.Single(slot => slot.Id == "charts").IsHere, model.Slots.Single(slot => slot.Id == "charts").AlsoAt, model.Facts.Elsewhere));
+        Assert.DoesNotContain("elsewhere", JsonSerializer.Serialize(model.Facts, JsonSerializerOptions.Web), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-029")]
+    public async Task TheSearchIsToldWhereTheRestStandsAndNobodyMakesItBeforeSomebodyTypes()
+    {
+        Assert.Equal("/Search/Elsewhere/prime-2", (await BuildAsync(MixEnum.Prime2)).Facts.Elsewhere);
+        Mediator.Verify(m => m.Send(It.IsAny<GetElsewhereQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

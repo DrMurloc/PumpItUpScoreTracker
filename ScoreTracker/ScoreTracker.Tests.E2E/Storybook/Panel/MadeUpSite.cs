@@ -82,6 +82,8 @@ public static class MadeUpSite
     {
         app.MapGet("/Search/Songs/{mix}/{hash}", async (string mix, SearchFiles files) =>
             Results.Bytes((await files.Songs(MixOf(mix))).Content, "application/json"));
+        app.MapGet("/Search/Elsewhere/{mix}", async (string mix, SearchFiles files) =>
+            Results.Bytes((await files.Elsewhere(MixOf(mix))).Content, "application/json"));
         app.MapGet("/Search/Destinations/{mix}/{language}/{hash}", async (string mix, string language, SearchFiles files) =>
             Results.Bytes((await files.Destinations(MixOf(mix), language)).Content, "application/json"));
         app.MapPost("/Search/People/{mix}", () => Results.Json(Array.Empty<object>())).DisableAntiforgery();
@@ -127,11 +129,11 @@ public static class MadeUpSite
         private static Task<IReadOnlyList<HardmodeChartEntry>> Listed(IEnumerable<Guid> charts) => Task.FromResult<IReadOnlyList<HardmodeChartEntry>>(charts.Select(chart => new HardmodeChartEntry(chart, ChartType.Single, 20, 0, 0, 0, 0)).ToArray());
     }
 
-    private sealed class EverythingIsOn : IFeatureToggleReader
+    private sealed class EverythingIsOn(IHttpContextAccessor http) : IFeatureToggleReader
     {
         public bool IsOnFor(FeatureToggle toggle, User? person)
         {
-            return true;
+            return toggle != FeatureToggle.EveryMix || http.HttpContext?.Request.Query.ContainsKey("onemix") != true;
         }
     }
 
@@ -223,6 +225,8 @@ public static class MadeUpSite
                 GetDailyStepEntriesQuery => YoursToday(),
                 GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).Where(chart => chart.Type == ChartType.CoOp || (int)chart.Level is >= 10 and < 29).OrderByDescending(chart => (int)chart.Level).ThenBy(chart => chart.Song.Name.ToString()).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
+                GetElsewhereQuery elsewhere => OtherMixes.Beside(elsewhere.Mix),
+                GetMixListQuery => OtherMixes.Mixes,
                 GetFilterOptionsQuery options => FilteredSongs.Answer(options),
                 GetPqlHelpQuery help => FilteredSongs.Answer(help),
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),

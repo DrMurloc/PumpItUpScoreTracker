@@ -631,6 +631,9 @@
   <data name="A Cool Million" xml:space="preserve">
     <value>Un million, tranquille</value>
   </data>
+  <data name="A Crazy 7 is on a scale of its own. It isn’t an S7, so `level = S7` never finds it." xml:space="preserve">
+    <value>Un Crazy 7 est sur une échelle à part. Ce n’est pas un S7 : `level = S7` ne le trouve donc jamais.</value>
+  </data>
   <data name="A day in the last four weeks" xml:space="preserve">
     <value>Un jour des quatre dernières semaines</value>
   </data>
@@ -651,6 +654,9 @@
   </data>
   <data name="A dry run of what's about to happen, so nothing lands as a surprise." xml:space="preserve">
     <value>Un aperçu de ce qui va se passer, pour que rien ne vous surprenne.</value>
+  </data>
+  <data name="A few songs name nobody" xml:space="preserve">
+    <value>Quelques chansons ne nomment personne</value>
   </data>
   <data name="A few things worth getting right up front — everything after this is tuned to them." xml:space="preserve">
     <value>Quelques réglages à faire dès maintenant : tout le reste s'y adapte.</value>
@@ -709,6 +715,9 @@
   <data name="A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
     <value>Une clé sans expiration reste valide jusqu'à ce que vous la révoquiez à la main — y compris après la perte d'un portable ou la publication d'un dépôt. Choisissez une date sauf raison contraire.</value>
   </data>
+  <data name="A level had a name and a number then, on a scale of its own. So these stand by themselves." xml:space="preserve">
+    <value>Un niveau avait alors un nom et un numéro, sur sa propre échelle. Ces charts sont donc à part.</value>
+  </data>
   <data name="a link" xml:space="preserve">
     <value>un lien</value>
   </data>
@@ -747,6 +756,15 @@
   </data>
   <data name="A miss. In practice: straight to zero." xml:space="preserve">
     <value>Un Miss. En pratique : directement à zéro.</value>
+  </data>
+  <data name="A mix it has been on, whether or not it’s still there. One that fits is enough" xml:space="preserve">
+    <value>Un Mix où il a été, qu’il y soit encore ou non. Un seul qui correspond suffit</value>
+  </data>
+  <data name="a name" xml:space="preserve">
+    <value>un nom</value>
+  </data>
+  <data name="A name (capital)" xml:space="preserve">
+    <value>Un nom</value>
   </data>
   <data name="A new code stops the old link working. People who already added you stay — remove them from Rivals of you." xml:space="preserve">
     <value>Un nouveau code désactive l'ancien lien. Ceux qui vous ont déjà ajouté restent — retirez-les depuis Vous ont en rival.</value>
@@ -889,6 +907,12 @@
   <data name="A to Z" xml:space="preserve">
     <value>De A à Z</value>
   </data>
+  <data name="A to Z, and how many charts it has here." xml:space="preserve">
+    <value>De A à Z, avec son nombre de charts ici.</value>
+  </data>
+  <data name="A to Z, with the levels it has here." xml:space="preserve">
+    <value>De A à Z, avec ses niveaux ici.</value>
+  </data>
   <data name="A token lets a script you write read and save your own scores. If you don’t write any, you don’t need one." xml:space="preserve">
     <value>Avec un jeton, un script que vous écrivez peut lire et enregistrer vos scores. Si vous n'en écrivez pas, vous n'en avez pas besoin.</value>
   </data>
@@ -966,6 +990,9 @@
   </data>
   <data name="about {0} each day played" xml:space="preserve">
     <value>environ {0} par jour de jeu</value>
+  </data>
+  <data name="About {0}, {1}" xml:space="preserve">
+    <value>À propos : {0}, {1}</value>
   </data>
   <data name="above" xml:space="preserve">
     <value>au-dessus</value>
@@ -1406,6 +1433,9 @@
   <data name="Add the bot to your Discord server" xml:space="preserve">
     <value>Ajoutez le bot à votre serveur Discord</value>
   </data>
+  <data name="Add the ones that were {0} once" xml:space="preserve">
+    <value>Ajouter ceux qui ont déjà été {0}</value>
+  </data>
   <data name="Add the PIU Scores bot to your Discord server" xml:space="preserve">
     <value>Ajoutez le bot PIU Scores à votre serveur Discord</value>
   </data>
@@ -1457,6 +1487,9 @@
   <data name="Added to ToDo List!" xml:space="preserve">
     <value>Ajouté à la liste À Faire !</value>
   </data>
+  <data name="Added to {0} in" xml:space="preserve">
+    <value>Ajouté à {0} avec</value>
+  </data>
   <data name="Added up from every play that reached PIU Scores. + means at least that many: a play that a late import missed can’t be counted." xml:space="preserve">
     <value>Le total de toutes les parties arrivées sur PIU Scores. Un + veut dire « au moins » : une partie manquée par un import trop tardif ne peut pas être comptée.</value>
   </data>
@@ -1486,6 +1519,9 @@
   </data>
   <data name="Advanced Filters" xml:space="preserve">
     <value>Filtres avancés</value>
+  </data>
+  <data name="After" xml:space="preserve">
+    <value>Après</value>
   </data>
   <data name="After a fail, the same chart again a third of the time." xml:space="preserve">
     <value>Après un break, une fois sur trois, encore le même chart.</value>
@@ -1596,6 +1632,9 @@
   <data name="All of it is changeable later in your account." xml:space="preserve">
     <value>Tout est modifiable plus tard dans votre compte.</value>
   </data>
+  <data name="All of them are on {0}." xml:space="preserve">
+    <value>Toutes sont sur {0}.</value>
+  </data>
   <data name="All of these are in your top 50" xml:space="preserve">
     <value>Tous ces charts sont dans votre top 50</value>
   </data>
@@ -1632,6 +1671,9 @@
   <data name="All sixteen" xml:space="preserve">
     <value>Les seize types</value>
   </data>
+  <data name="All songs" xml:space="preserve">
+    <value>Toutes les chansons</value>
+  </data>
   <data name="All three come together only for the split second you press Import — we decode it, log in for you, and immediately forget it. Your real password is never written down anywhere." xml:space="preserve">
     <value>Les trois ne se réunissent que la fraction de seconde où vous appuyez sur Importer — nous le décodons, vous connectons, puis l'oublions aussitôt. Votre vrai mot de passe n'est jamais écrit nulle part.</value>
   </data>
@@ -1659,11 +1701,23 @@
   <data name="All {0} at {1} or better" xml:space="preserve">
     <value>Toutes les {0} à {1} ou mieux</value>
   </data>
+  <data name="All {0} charts" xml:space="preserve">
+    <value>Voir les {0} charts</value>
+  </data>
+  <data name="All {0} charts are on {1}." xml:space="preserve">
+    <value>Les {0} charts sont tous sur {1}.</value>
+  </data>
+  <data name="All {0} charts of {1}" xml:space="preserve">
+    <value>Les {0} charts de {1}</value>
+  </data>
   <data name="All {0} charts of {1}." xml:space="preserve">
     <value>{1} : les {0} charts, tous passés.</value>
   </data>
   <data name="All {0} charts passed." xml:space="preserve">
     <value>Les {0} charts, tous passés.</value>
+  </data>
+  <data name="All {0} charts {1} didn’t have" xml:space="preserve">
+    <value>Les {0} charts qui manquaient sur {1}</value>
   </data>
   <data name="All {0} fields…" xml:space="preserve">
     <value>Les {0} champs…</value>
@@ -1682,6 +1736,9 @@
   </data>
   <data name="All {0} sessions together" xml:space="preserve">
     <value>Les {0} sessions réunies</value>
+  </data>
+  <data name="All {0} songs" xml:space="preserve">
+    <value>Les {0} chansons</value>
   </data>
   <data name="All-time totals from Weekly Charts and Daily Step" xml:space="preserve">
     <value>Totaux depuis le début, charts hebdo et Pas du Jour</value>
@@ -1707,11 +1764,20 @@
   <data name="Already in this session" xml:space="preserve">
     <value>Déjà dans cette session</value>
   </data>
+  <data name="Also as {0}" xml:space="preserve">
+    <value>Alias {0}</value>
+  </data>
+  <data name="Also as {0} and {1} more" xml:space="preserve">
+    <value>Alias {0} et {1} de plus</value>
+  </data>
   <data name="Also beaten" xml:space="preserve">
     <value>Battus aussi</value>
   </data>
   <data name="Also completed" xml:space="preserve">
     <value>Aussi acquis</value>
+  </data>
+  <data name="Also credited on {0}" xml:space="preserve">
+    <value>Aussi aux crédits de {0}</value>
   </data>
   <data name="Also forget my saved PIUGAME password" xml:space="preserve">
     <value>Oublier aussi mon mot de passe PIUGAME enregistré</value>
@@ -1721,6 +1787,9 @@
   </data>
   <data name="Also from {0}" xml:space="preserve">
     <value>Même pays : {0}</value>
+  </data>
+  <data name="Also on, and only in PQL: {0}" xml:space="preserve">
+    <value>Aussi actif, en PQL seulement : {0}</value>
   </data>
   <data name="Always" xml:space="preserve">
     <value>Toujours</value>
@@ -1739,6 +1808,9 @@
   </data>
   <data name="Always plays with the same person." xml:space="preserve">
     <value>Joue toujours avec la même personne.</value>
+  </data>
+  <data name="Always together with {0}." xml:space="preserve">
+    <value>Toujours avec {0}.</value>
   </data>
   <data name="Always {0}" xml:space="preserve">
     <value>Toujours {0}</value>
@@ -1849,6 +1921,9 @@
   <data name="Another number" xml:space="preserve">
     <value>Un autre nombre</value>
   </data>
+  <data name="Another song is called {0} too: {1}." xml:space="preserve">
+    <value>Une autre chanson s’appelle aussi {0} : {1}.</value>
+  </data>
   <data name="Answer in your code" xml:space="preserve">
     <value>Répondre depuis votre code</value>
   </data>
@@ -1873,6 +1948,12 @@
   <data name="Any level" xml:space="preserve">
     <value>Tout niveau</value>
   </data>
+  <data name="Any mix" xml:space="preserve">
+    <value>Tout Mix</value>
+  </data>
+  <data name="any mix (small)" xml:space="preserve">
+    <value>tous les Mix</value>
+  </data>
   <data name="any moment now" xml:space="preserve">
     <value>d'un instant à l'autre</value>
   </data>
@@ -1896,6 +1977,12 @@
   </data>
   <data name="Any tool whose maker has linked their Discord will be able to read your scores — that's what powers most score-analysis tools. It's a separate switch and you can turn it off right after, on this page." xml:space="preserve">
     <value>Tout outil dont l'auteur a lié son Discord pourra lire vos scores — c'est ce qui alimente la plupart des outils d'analyse. C'est un réglage distinct et vous pouvez le désactiver juste après, sur cette page.</value>
+  </data>
+  <data name="Any update" xml:space="preserve">
+    <value>Sans limite</value>
+  </data>
+  <data name="Any {0}" xml:space="preserve">
+    <value>Tout {0}</value>
   </data>
   <data name="any — ×1.0" xml:space="preserve">
     <value>n'importe laquelle — ×1,0</value>
@@ -1987,6 +2074,9 @@
   <data name="Arrived" xml:space="preserve">
     <value>Arrivés</value>
   </data>
+  <data name="Arrives with" xml:space="preserve">
+    <value>Arrive avec</value>
+  </data>
   <data name="Arrow coloring" xml:space="preserve">
 	  <value>Couleur des flèches</value>
   </data>
@@ -2014,6 +2104,9 @@
   <data name="Artist" xml:space="preserve">
     <value>Artiste</value>
   </data>
+  <data name="Artist unknown" xml:space="preserve">
+    <value>Artiste inconnu</value>
+  </data>
   <data name="Artists" xml:space="preserve">
     <value>Artistes</value>
   </data>
@@ -2025,6 +2118,9 @@
   </data>
   <data name="as the first {0}" xml:space="preserve">
     <value>que le premier {0}</value>
+  </data>
+  <data name="as {0}" xml:space="preserve">
+    <value>alias {0}</value>
   </data>
   <data name="Ask from your code" xml:space="preserve">
     <value>Appeler depuis votre code</value>
@@ -2055,6 +2151,9 @@
   </data>
   <data name="At" xml:space="preserve">
     <value>À</value>
+  </data>
+  <data name="At any time in its life" xml:space="preserve">
+    <value>À tout moment de sa vie</value>
   </data>
   <data name="At least" xml:space="preserve">
     <value>Au moins</value>
@@ -2200,6 +2299,12 @@
   </data>
   <data name="Back" xml:space="preserve">
     <value>Retour</value>
+  </data>
+  <data name="Back after a break" xml:space="preserve">
+    <value>Retour après une pause</value>
+  </data>
+  <data name="Back again" xml:space="preserve">
+    <value>De retour</value>
   </data>
   <data name="Back as it was" xml:space="preserve">
     <value>Tout est comme avant</value>
@@ -2378,6 +2483,21 @@
   <data name="Before anyone else can connect, you'll need to link your Discord. You can do it from your tool's console once it's created." xml:space="preserve">
     <value>Avant que quelqu'un d'autre puisse se connecter, vous devrez lier votre Discord. Vous pourrez le faire depuis la console de votre outil une fois qu'il sera créé.</value>
   </data>
+  <data name="Before Exceed" xml:space="preserve">
+    <value>Avant Exceed</value>
+  </data>
+  <data name="Before Exceed a level had a name" xml:space="preserve">
+    <value>Avant Exceed, un niveau avait un nom</value>
+  </data>
+  <data name="Before Exceed a level had a name and a scale of its own, so between {0} and {1} nothing counts as uprated or downrated." xml:space="preserve">
+    <value>Avant Exceed, un niveau avait un nom et une échelle à part : entre {0} et {1}, rien ne compte comme monté ou descendu.</value>
+  </data>
+  <data name="Before Exceed a level had a name, on a scale of its own." xml:space="preserve">
+    <value>Avant Exceed, un niveau avait un nom, sur une échelle à part.</value>
+  </data>
+  <data name="Before Exceed, a scale of its own" xml:space="preserve">
+    <value>Avant Exceed, une échelle à part</value>
+  </data>
   <data name="Before It Was Cool" xml:space="preserve">
     <value>Avant que ce soit cool</value>
   </data>
@@ -2440,6 +2560,9 @@
   </data>
   <data name="Below {0} notes between misses you die at every level. At {0} you cling on at about 1% life. There is no gentle middle: under the cliff your multiplier never rebuilds, so your gain rounds to nothing." xml:space="preserve">
     <value>En dessous de {0} notes entre deux Miss, vous mourez à tous les niveaux. À {0}, vous vous accrochez autour de 1 % de vie. Il n'y a pas de juste milieu : sous la falaise, votre multiplicateur ne se reconstruit jamais, donc votre gain est arrondi à rien.</value>
+  </data>
+  <data name="Beside" xml:space="preserve">
+    <value>À part</value>
   </data>
   <data name="best" xml:space="preserve">
     <value>le meilleur</value>
@@ -2588,6 +2711,9 @@
   <data name="both" xml:space="preserve">
     <value>les deux</value>
   </data>
+  <data name="Both are on {0}." xml:space="preserve">
+    <value>Les deux sont sur {0}.</value>
+  </data>
   <data name="Both feet at once" xml:space="preserve">
     <value>Les deux pieds en même temps</value>
   </data>
@@ -2618,6 +2744,12 @@
   <data name="BPM" xml:space="preserve">
 	  <value>BPM</value>
 	  <comment>BPM</comment>
+  </data>
+  <data name="BPM unknown" xml:space="preserve">
+    <value>BPM inconnu</value>
+  </data>
+  <data name="BPM {0}" xml:space="preserve">
+    <value>BPM {0}</value>
   </data>
   <data name="Bracket Drills" xml:space="preserve">
     <value>Bracket drills</value>
@@ -2790,6 +2922,12 @@
   <data name="Calories say about {0} arrows pressed." xml:space="preserve">
     <value>Les calories indiquent environ {0} flèches pressées.</value>
   </data>
+  <data name="Came back" xml:space="preserve">
+    <value>De retour</value>
+  </data>
+  <data name="Came with {0}" xml:space="preserve">
+    <value>Arrivées avec {0}</value>
+  </data>
   <data name="Can I no-bar? Theme it?" xml:space="preserve">
     <value>Je peux jouer sans barre ? Avec un thème ?</value>
   </data>
@@ -2895,11 +3033,17 @@
   <data name="Change {0}" xml:space="preserve">
     <value>Modifier {0}</value>
   </data>
+  <data name="Changed" xml:space="preserve">
+    <value>Modifiés</value>
+  </data>
   <data name="changed to" xml:space="preserve">
     <value>passe à</value>
   </data>
   <data name="Changed to {0}" xml:space="preserve">
     <value>Changé en {0}</value>
+  </data>
+  <data name="Changes on the way" xml:space="preserve">
+    <value>Change en route</value>
   </data>
   <data name="Changes speed" xml:space="preserve">
     <value>Change de vitesse</value>
@@ -3052,6 +3196,12 @@
   <data name="Charts few players keep" xml:space="preserve">
     <value>Charts que peu de joueurs gardent</value>
   </data>
+  <data name="Charts for older songs" xml:space="preserve">
+    <value>Charts d’anciennes chansons</value>
+  </data>
+  <data name="Charts found" xml:space="preserve">
+    <value>Charts trouvés</value>
+  </data>
   <data name="Charts from your To Do list." xml:space="preserve">
     <value>Les charts de votre liste À Faire.</value>
   </data>
@@ -3072,6 +3222,15 @@
   </data>
   <data name="Charts not yet featured" xml:space="preserve">
     <value>Charts pas encore proposés</value>
+  </data>
+  <data name="Charts of songs that had stayed" xml:space="preserve">
+    <value>Charts de chansons restées</value>
+  </data>
+  <data name="Charts of songs that stayed" xml:space="preserve">
+    <value>Charts de chansons restées</value>
+  </data>
+  <data name="Charts on {0}" xml:space="preserve">
+    <value>Charts sur {0}</value>
   </data>
   <data name="Charts Passed" xml:space="preserve">
     <value>Charts passés</value>
@@ -3132,6 +3291,144 @@
   </data>
   <data name="Charts you both played" xml:space="preserve">
     <value>Charts joués par les deux</value>
+  </data>
+  <data name="Charts: All" xml:space="preserve">
+    <value>Tout</value>
+  </data>
+  <data name="Charts: All Mixes" xml:space="preserve">
+    <value>Tous les Mix</value>
+  </data>
+  <data name="Charts: Back" xml:space="preserve">
+    <value>De retour</value>
+  </data>
+  <data name="Charts: Before" xml:space="preserve">
+    <value>Avant</value>
+  </data>
+  <data name="Charts: by {0}" xml:space="preserve">
+    <value>par {0}</value>
+  </data>
+  <data name="Charts: Charts" xml:space="preserve">
+    <value>Charts</value>
+  </data>
+  <data name="Charts: Clear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Charts: Clear all" xml:space="preserve">
+    <value>Tout effacer</value>
+  </data>
+  <data name="Charts: easiest first" xml:space="preserve">
+    <value>le plus facile d’abord</value>
+  </data>
+  <data name="Charts: Filter" xml:space="preserve">
+    <value>Filtre</value>
+  </data>
+  <data name="Charts: From" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Charts: From {0}" xml:space="preserve">
+    <value>Depuis {0}</value>
+  </data>
+  <data name="Charts: hardest first" xml:space="preserve">
+    <value>le plus dur d’abord</value>
+  </data>
+  <data name="Charts: It came out in this mix" xml:space="preserve">
+    <value>Il est apparu sur ce Mix</value>
+  </data>
+  <data name="Charts: Left" xml:space="preserve">
+    <value>Partis</value>
+  </data>
+  <data name="Charts: My grade" xml:space="preserve">
+    <value>Mon grade</value>
+  </data>
+  <data name="Charts: My score" xml:space="preserve">
+    <value>Mon score</value>
+  </data>
+  <data name="Charts: New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Charts: Not passed" xml:space="preserve">
+    <value>Non passé</value>
+  </data>
+  <data name="Charts: not played" xml:space="preserve">
+    <value>non joué</value>
+  </data>
+  <data name="Charts: Not rated" xml:space="preserve">
+    <value>Non noté</value>
+  </data>
+  <data name="Charts: Not {0}" xml:space="preserve">
+    <value>Pas {0}</value>
+  </data>
+  <data name="Charts: Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Charts: nothing new" xml:space="preserve">
+    <value>rien de nouveau</value>
+  </data>
+  <data name="Charts: Nothing." xml:space="preserve">
+    <value>Rien.</value>
+  </data>
+  <data name="Charts: On {0}" xml:space="preserve">
+    <value>Sur {0}</value>
+  </data>
+  <data name="Charts: Re-rated" xml:space="preserve">
+    <value>Reclassés</value>
+  </data>
+  <data name="Charts: See all {0}" xml:space="preserve">
+    <value>Voir les {0}</value>
+  </data>
+  <data name="Charts: Since {0}" xml:space="preserve">
+    <value>Débute sur {0}</value>
+  </data>
+  <data name="Charts: since {0} (small)" xml:space="preserve">
+    <value>depuis {0}</value>
+  </data>
+  <data name="Charts: Song Artist" xml:space="preserve">
+    <value>Artiste de la chanson</value>
+  </data>
+  <data name="Charts: Song artist (capital)" xml:space="preserve">
+    <value>Artiste de la chanson</value>
+  </data>
+  <data name="Charts: Step artist" xml:space="preserve">
+    <value>Step artist</value>
+  </data>
+  <data name="Charts: Step Artists" xml:space="preserve">
+    <value>Step artists</value>
+  </data>
+  <data name="Charts: Steps by {0}" xml:space="preserve">
+    <value>Steps de {0}</value>
+  </data>
+  <data name="Charts: This week" xml:space="preserve">
+    <value>Cette semaine</value>
+  </data>
+  <data name="Charts: until {0}" xml:space="preserve">
+    <value>jusqu’à {0}</value>
+  </data>
+  <data name="Charts: Up to" xml:space="preserve">
+    <value>Jusqu’à</value>
+  </data>
+  <data name="Charts: Up to {0}" xml:space="preserve">
+    <value>Jusqu’à {0}</value>
+  </data>
+  <data name="Charts: Where you are" xml:space="preserve">
+    <value>Où vous êtes</value>
+  </data>
+  <data name="Charts: Which charts" xml:space="preserve">
+    <value>Quels charts</value>
+  </data>
+  <data name="Charts: {0} more" xml:space="preserve">
+    <value>{0} de plus</value>
+  </data>
+  <data name="Charts: {0} new" xml:space="preserve">
+    <value>{0} nouvelles</value>
+  </data>
+  <data name="Charts: {0} of {1} passed" xml:space="preserve">
+    <value>{0} sur {1} passés</value>
+  </data>
+  <data name="Charts: {0} song" xml:space="preserve">
+    <value>{0} chanson</value>
+  </data>
+  <data name="Charts: {0} songs" xml:space="preserve">
+    <value>{0} chansons</value>
   </data>
   <data name="Check back shortly." xml:space="preserve">
     <value>Repassez d'ici peu.</value>
@@ -4223,6 +4520,9 @@
   <data name="Compared against" xml:space="preserve">
     <value>Comparé à</value>
   </data>
+  <data name="Compared with" xml:space="preserve">
+    <value>Comparé à</value>
+  </data>
   <data name="Compared {0} charts ({1}) — none cleared the bar." xml:space="preserve">
     <value>{0} charts comparés ({1}) — aucun n'a passé la barre.</value>
   </data>
@@ -4668,6 +4968,9 @@
   <data name="Day by day" xml:space="preserve">
     <value>Jour par jour</value>
   </data>
+  <data name="Day unknown" xml:space="preserve">
+    <value>Date inconnue</value>
+  </data>
   <data name="Days" xml:space="preserve">
     <value>Jours</value>
   </data>
@@ -4863,6 +5166,9 @@
   <data name="Didn't quite make the cut ({0})" xml:space="preserve">
     <value>Pas tout à fait retenus ({0})</value>
   </data>
+  <data name="Didn’t start on {0}" xml:space="preserve">
+    <value>Ne débute pas sur {0}</value>
+  </data>
   <data name="didn’t take it" xml:space="preserve">
     <value>a refusé l'envoi</value>
   </data>
@@ -4977,6 +5283,9 @@
   <data name="Distribution" xml:space="preserve">
     <value>Distribution</value>
   </data>
+  <data name="Do you play it? These gaps are for your scores" xml:space="preserve">
+    <value>Vous y jouez ? Ces places attendent vos scores</value>
+  </data>
   <data name="Do You Work Here?" xml:space="preserve">
     <value>Vous travaillez ici ?</value>
   </data>
@@ -5022,11 +5331,23 @@
   <data name="Double" xml:space="preserve">
     <value>Double</value>
   </data>
+  <data name="Double Perf." xml:space="preserve">
+    <value>Double Perf.</value>
+  </data>
   <data name="Double Performance" xml:space="preserve">
     <value>Double Performance</value>
   </data>
   <data name="Double {0}" xml:space="preserve">
     <value>Double {0}</value>
+  </data>
+  <data name="Double {0}: {1}" xml:space="preserve">
+    <value>Double {0} : {1}</value>
+  </data>
+  <data name="Double {0}: {1} chart" xml:space="preserve">
+    <value>Double {0} : {1} chart</value>
+  </data>
+  <data name="Double {0}: {1} charts" xml:space="preserve">
+    <value>Double {0} : {1} charts</value>
   </data>
   <data name="Double-click a spot to leave a comment" xml:space="preserve">
     <value>Double-cliquez sur un point pour laisser un commentaire</value>
@@ -5138,6 +5459,12 @@
   </data>
   <data name="Download, undo an import, delete" xml:space="preserve">
     <value>Télécharger, annuler un import, supprimer</value>
+  </data>
+  <data name="Downrated" xml:space="preserve">
+    <value>Descendus</value>
+  </data>
+  <data name="Downrated from {0}" xml:space="preserve">
+    <value>Descendus vs {0}</value>
   </data>
   <data name="Downtime" xml:space="preserve">
     <value>Temps mort</value>
@@ -5430,6 +5757,9 @@
   <data name="Event mode or premium?" xml:space="preserve">
     <value>Mode event ou premium ?</value>
   </data>
+  <data name="Ever at level" xml:space="preserve">
+    <value>Niveau déjà eu</value>
+  </data>
   <data name="Every Bad on plays that came with judgments." xml:space="preserve">
     <value>Tous les Bads des parties arrivées avec leurs jugements.</value>
   </data>
@@ -5453,6 +5783,9 @@
   </data>
   <data name="Every chart has a level." xml:space="preserve">
     <value>Toutes les charts ont un niveau.</value>
+  </data>
+  <data name="Every chart has one." xml:space="preserve">
+    <value>Chaque chart en a un.</value>
   </data>
   <data name="Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it." xml:space="preserve">
     <value>Chaque chart de {0}, les dossiers dont tes pairs tirent leur PUMBILITY, en commençant par ceux que le moins d'entre eux gardent. Ce sont sans doute les charts les plus durs à scorer dans ta tranche de niveaux. Un dossier compte quand au moins la moitié de tes pairs y gardent un chart.</value>
@@ -5510,6 +5843,9 @@
   </data>
   <data name="Every import and play session" xml:space="preserve">
     <value>Tous vos imports et sessions</value>
+  </data>
+  <data name="Every level it has stood at, on any mix" xml:space="preserve">
+    <value>Tous les niveaux qu’il a eus, sur tous les Mix</value>
   </data>
   <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
     <value>Tous les niveaux de {0}, leurs charts triés du plus facile au plus difficile.</value>
@@ -5649,6 +5985,12 @@
   <data name="Every session you played, newest first" xml:space="preserve">
     <value>Toutes vos sessions, les plus récentes d'abord</value>
   </data>
+  <data name="Every song" xml:space="preserve">
+    <value>Toutes les chansons</value>
+  </data>
+  <data name="Every song the game ever had, with its charts" xml:space="preserve">
+    <value>Toutes les chansons que le jeu a eues, avec leurs charts</value>
+  </data>
   <data name="Every speed the song reaches" xml:space="preserve">
     <value>Toutes les vitesses de la chanson</value>
   </data>
@@ -5672,6 +6014,9 @@
   </data>
   <data name="Every try" xml:space="preserve">
     <value>Tous les essais</value>
+  </data>
+  <data name="Every version of the game, and what changed in each" xml:space="preserve">
+    <value>Tous les Mix, et ce qui a changé dans chacun</value>
   </data>
   <data name="Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one." xml:space="preserve">
     <value>Chaque méthode associée ouvre ce compte. Une méthode non associée ouvre un autre compte, ou en crée un nouveau, vide.</value>
@@ -5799,6 +6144,9 @@
   <data name="Exceed / Zero" xml:space="preserve">
     <value>Exceed / Zero</value>
   </data>
+  <data name="Exceed to NXA" xml:space="preserve">
+    <value>Exceed à NXA</value>
+  </data>
   <data name="Exists in the Phoenix catalog — carried-over name collision, verify this is intentional." xml:space="preserve">
     <value>Existe dans le catalogue Phoenix — collision de nom reprise de Phoenix, vérifiez que c'est intentionnel.</value>
   </data>
@@ -5919,6 +6267,9 @@
   <data name="Fastest BPM" xml:space="preserve">
     <value>BPM le plus rapide</value>
   </data>
+  <data name="fastest first" xml:space="preserve">
+    <value>le plus rapide d’abord</value>
+  </data>
   <data name="Favorite" xml:space="preserve">
     <value>Favori</value>
   </data>
@@ -5961,14 +6312,26 @@
   <data name="Few steps, hold-heavy, no drills, soft crux — against their own level. Nothing is woven in; tick what you want." xml:space="preserve">
     <value>Peu de pas, beaucoup de holds, pas de drills, un pic doux — face à leur propre niveau. Rien n'est intégré d'office ; cochez ce que vous voulez.</value>
   </data>
+  <data name="Fewer" xml:space="preserve">
+    <value>Moins</value>
+  </data>
   <data name="Fewer than 5 peers scored it" xml:space="preserve">
     <value>Moins de 5 pairs l'ont scoré</value>
+  </data>
+  <data name="fewest first" xml:space="preserve">
+    <value>du moins au plus</value>
+  </data>
+  <data name="fewest mixes" xml:space="preserve">
+    <value>le moins de Mix</value>
   </data>
   <data name="fewest to most" xml:space="preserve">
     <value>du moins au plus</value>
   </data>
   <data name="Fiesta" xml:space="preserve">
     <value>Fiesta</value>
+  </data>
+  <data name="Fiesta to Prime 2" xml:space="preserve">
+    <value>Fiesta à Prime 2</value>
   </data>
   <data name="Fifty charts, {0} plate." xml:space="preserve">
     <value>Cinquante charts, plate {0}.</value>
@@ -6085,6 +6448,9 @@
   <data name="Finds scores {0} has that never made it here, and adds them. A check counts your scores level by level. A deep scan reads every page instead: slower, and the only way to find a score you improved without changing grade or plate." xml:space="preserve">
     <value>Retrouve les scores présents sur {0} qui ne sont jamais arrivés ici, et les ajoute. Une vérification compte vos scores niveau par niveau. Une analyse approfondie lit plutôt chaque page : c'est plus lent, et c'est le seul moyen de trouver un score que vous avez amélioré sans changer de grade ni de plaque.</value>
   </data>
+  <data name="Finish it in PQL" xml:space="preserve">
+    <value>Le finir en PQL</value>
+  </data>
   <data name="Finish later" xml:space="preserve">
     <value>Terminer plus tard</value>
   </data>
@@ -6115,6 +6481,12 @@
   <data name="First by {0}" xml:space="preserve">
     <value>{0} d'avance</value>
   </data>
+  <data name="First came out on" xml:space="preserve">
+    <value>Mix d’origine</value>
+  </data>
+  <data name="First chart" xml:space="preserve">
+    <value>Premier chart</value>
+  </data>
   <data name="first ever, any grade" xml:space="preserve">
     <value>premières historiques, tous les grades</value>
   </data>
@@ -6136,11 +6508,20 @@
   <data name="First in the world, tied with {0} others." xml:space="preserve">
     <value>N° 1 mondial, à égalité avec {0} autres.</value>
   </data>
+  <data name="First mix" xml:space="preserve">
+    <value>Premier Mix</value>
+  </data>
   <data name="First on every new song." xml:space="preserve">
     <value>Chaque nouveauté, avant tout le monde.</value>
   </data>
   <data name="First on it" xml:space="preserve">
     <value>Ouvre le bal</value>
+  </data>
+  <data name="First on {0}" xml:space="preserve">
+    <value>D’abord sur {0}</value>
+  </data>
+  <data name="First on {0} as {1}" xml:space="preserve">
+    <value>D’abord sur {0}, en {1}</value>
   </data>
   <data name="First pass, and it's already clean." xml:space="preserve">
     <value>Premier pass, et c'est déjà propre.</value>
@@ -6175,6 +6556,9 @@
   <data name="First seen" xml:space="preserve">
     <value>Première apparition</value>
   </data>
+  <data name="First song" xml:space="preserve">
+    <value>Première chanson</value>
+  </data>
   <data name="First song on record: {0}, {1}." xml:space="preserve">
     <value>Premier chart connu de nos services : {0}, le {1}.</value>
   </data>
@@ -6198,6 +6582,9 @@
   </data>
   <data name="fits a pattern" xml:space="preserve">
     <value>suit un modèle</value>
+  </data>
+  <data name="Fits the filter" xml:space="preserve">
+    <value>Selon le filtre</value>
   </data>
   <data name="fits." xml:space="preserve">
     <value>ça rentre.</value>
@@ -6270,6 +6657,9 @@
   </data>
   <data name="Footswitches" xml:space="preserve">
     <value>Footswitches</value>
+  </data>
+  <data name="For a machine that’s behind: everything {0} had by then." xml:space="preserve">
+    <value>Pour une borne en retard : tout ce qu’il y avait alors sur {0}.</value>
   </data>
   <data name="For competitors" xml:space="preserve">
     <value>Pour les compétiteurs</value>
@@ -6367,8 +6757,17 @@
   <data name="From a file: song, difficulty, letter grade." xml:space="preserve">
     <value>Depuis un fichier : chanson, difficulté, grade.</value>
   </data>
+  <data name="From after {0}" xml:space="preserve">
+    <value>Débute après {0}</value>
+  </data>
   <data name="From another mix" xml:space="preserve">
     <value>D'un autre mix</value>
+  </data>
+  <data name="From before Exceed" xml:space="preserve">
+    <value>Débute avant Exceed</value>
+  </data>
+  <data name="From before {0}" xml:space="preserve">
+    <value>Débute avant {0}</value>
   </data>
   <data name="From here on, every play counts." xml:space="preserve">
     <value>À partir d'ici,|chaque partie compte.</value>
@@ -6390,6 +6789,9 @@
   </data>
   <data name="From page" xml:space="preserve">
     <value>De la page</value>
+  </data>
+  <data name="From Phoenix on. On older mixes it’s how players voted" xml:space="preserve">
+    <value>À partir de Phoenix. Sur les Mix d’avant, c’est le vote des joueurs</value>
   </data>
   <data name="From score" xml:space="preserve">
     <value>À partir du score</value>
@@ -6414,6 +6816,12 @@
   </data>
   <data name="From {0} of {1} plays" xml:space="preserve">
     <value>Sur {0} des {1} parties</value>
+  </data>
+  <data name="From {0} or before" xml:space="preserve">
+    <value>Débute sur {0} ou avant</value>
+  </data>
+  <data name="From {0} or newer" xml:space="preserve">
+    <value>Débute sur {0} ou après</value>
   </data>
   <data name="From {0} pass" xml:space="preserve">
     <value>Sur {0} pass</value>
@@ -6631,6 +7039,9 @@
   <data name="Going public" xml:space="preserve">
     <value>Si vous passez en public</value>
   </data>
+  <data name="Gone" xml:space="preserve">
+    <value>Disparus</value>
+  </data>
   <data name="Good" xml:space="preserve">
     <value>Bon</value>
   </data>
@@ -6666,6 +7077,9 @@
   </data>
   <data name="Grade multipliers" xml:space="preserve">
     <value>Multiplicateurs de grade</value>
+  </data>
+  <data name="Grade, plate and lists" xml:space="preserve">
+    <value>Grade, plaque et listes</value>
   </data>
   <data name="Grades" xml:space="preserve">
     <value>Grades</value>
@@ -7108,6 +7522,9 @@
   <data name="How hard" xml:space="preserve">
     <value>Difficulté</value>
   </data>
+  <data name="How hard it is" xml:space="preserve">
+    <value>Difficulté</value>
+  </data>
   <data name="How hard it is to pass for its level" xml:space="preserve">
     <value>Si elle est dure à passer pour son niveau</value>
   </data>
@@ -7140,6 +7557,9 @@
   </data>
   <data name="How it's counted →" xml:space="preserve">
     <value>Comment c'est compté →</value>
+  </data>
+  <data name="How it’s shown" xml:space="preserve">
+    <value>Affichage</value>
   </data>
   <data name="How long ago you set your best score" xml:space="preserve">
     <value>De quand date votre meilleur score</value>
@@ -7239,6 +7659,9 @@
   </data>
   <data name="How to filter" xml:space="preserve">
     <value>Comment filtrer</value>
+  </data>
+  <data name="How to say it" xml:space="preserve">
+    <value>Comment le dire</value>
   </data>
   <data name="How Well" xml:space="preserve">
     <value>Côté qualité</value>
@@ -7510,6 +7933,9 @@
   <data name="Improve Your Top 50" xml:space="preserve">
     <value>Améliorez votre Top 50</value>
   </data>
+  <data name="In 100 charts, beside everybody together." xml:space="preserve">
+    <value>Sur 100 charts, comparé à l’ensemble.</value>
+  </data>
   <data name="in a row" xml:space="preserve">
     <value>d'affilée</value>
   </data>
@@ -7536,6 +7962,9 @@
   </data>
   <data name="In Swagger: press Authorize and paste the key into toolKey — the key on its own, without the word Bearer." xml:space="preserve">
     <value>Dans Swagger : appuyez sur Authorize et collez la clé dans toolKey — la clé seule, sans le mot Bearer.</value>
+  </data>
+  <data name="In the chart list" xml:space="preserve">
+    <value>Dans la liste des charts</value>
   </data>
   <data name="In the directory" xml:space="preserve">
     <value>Dans l'annuaire</value>
@@ -7721,6 +8150,9 @@
   <data name="It beat you. You came back and passed it." xml:space="preserve">
     <value>Le chart a gagné. La revanche est à vous.</value>
   </data>
+  <data name="It brought no new song." xml:space="preserve">
+    <value>Aucune nouvelle chanson.</value>
+  </data>
   <data name="It calls {0}." xml:space="preserve">
     <value>Il appelle {0}.</value>
   </data>
@@ -7765,6 +8197,12 @@
   </data>
   <data name="It flags your tool for review — then post in the Discord and someone will look. There is no queue anybody watches." xml:space="preserve">
     <value>Cela marque votre outil pour relecture — ensuite, écrivez sur le Discord et quelqu'un y jettera un œil. Aucune file d'attente n'est surveillée.</value>
+  </data>
+  <data name="It had been gone" xml:space="preserve">
+    <value>Il avait disparu</value>
+  </data>
+  <data name="It has only ever been on {0}." xml:space="preserve">
+    <value>On ne l’a vue que sur {0}.</value>
   </data>
   <data name="It is a competition against yourself first. If you think someone cheated, message dr_murloc on the official PIU Discord; entries get removed." xml:space="preserve">
     <value>C'est d'abord une compétition contre vous-même. Si vous pensez que quelqu'un a triché, écrivez à dr_murloc sur le Discord officiel PIU ; les entrées sont retirées.</value>
@@ -7832,8 +8270,23 @@
   <data name="It usually brings {0} plays, {1} passed charts and {2} titles." xml:space="preserve">
     <value>En général, ça fait {0} parties, {1} charts passés et {2} titres.</value>
   </data>
+  <data name="It was a Crazy 7 once" xml:space="preserve">
+    <value>Il a été un Crazy 7</value>
+  </data>
   <data name="It was AA on Phoenix — the floors moved." xml:space="preserve">
     <value>C'était AA sur Phoenix — les planchers ont bougé.</value>
+  </data>
+  <data name="It was an S7 once" xml:space="preserve">
+    <value>Il a été un S7</value>
+  </data>
+  <data name="It was away for {0} years, and only {1} song was away for longer." xml:space="preserve">
+    <value>Elle a été absente {0} ans, et seule {1} chanson l’a été plus longtemps.</value>
+  </data>
+  <data name="It was away for {0} years, and only {1} songs were away for longer." xml:space="preserve">
+    <value>Elle a été absente {0} ans, et seules {1} chansons l’ont été plus longtemps.</value>
+  </data>
+  <data name="It was away for {0} years. No song was away for longer." xml:space="preserve">
+    <value>Elle a été absente {0} ans. Aucune chanson ne l’a été plus longtemps.</value>
   </data>
   <data name="It was probably interrupted by a site update. Anything it saved is already on your account — importing again picks up the rest." xml:space="preserve">
     <value>Il a sans doute été interrompu par une mise à jour du site. Ce qu'il a enregistré est déjà sur votre compte : réimporter récupère le reste.</value>
@@ -7865,6 +8318,9 @@
   <data name="Its address wasn’t found." xml:space="preserve">
     <value>Son adresse est introuvable.</value>
   </data>
+  <data name="Its charts through the mixes" xml:space="preserve">
+    <value>Ses charts au fil des Mix</value>
+  </data>
   <data name="Its communities" xml:space="preserve">
     <value>Ses communautés</value>
   </data>
@@ -7885,6 +8341,18 @@
   </data>
   <data name="Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access." xml:space="preserve">
     <value>Ses clés cessent de fonctionner, ses webhooks cessent de se déclencher et les {0} joueurs connectés perdent l'accès.</value>
+  </data>
+  <data name="Its level came down" xml:space="preserve">
+    <value>Son niveau est descendu</value>
+  </data>
+  <data name="Its level went up" xml:space="preserve">
+    <value>Son niveau est monté</value>
+  </data>
+  <data name="Its levels" xml:space="preserve">
+    <value>Ses niveaux</value>
+  </data>
+  <data name="Its levels are on the scale from before 2004." xml:space="preserve">
+    <value>Ses niveaux sont sur l’échelle d’avant 2004.</value>
   </data>
   <data name="Its maker hasn’t said what it does." xml:space="preserve">
     <value>Son auteur n'a pas dit à quoi il sert.</value>
@@ -7925,8 +8393,14 @@
   <data name="Its slowest part" xml:space="preserve">
     <value>Son passage le plus lent</value>
   </data>
+  <data name="Its songs aren’t known yet" xml:space="preserve">
+    <value>Ses chansons sont encore inconnues</value>
+  </data>
   <data name="Its source code" xml:space="preserve">
     <value>Son code source</value>
+  </data>
+  <data name="Its speed" xml:space="preserve">
+    <value>Sa vitesse</value>
   </data>
   <data name="Its username" xml:space="preserve">
     <value>Son nom d'utilisateur</value>
@@ -7936,6 +8410,9 @@
   </data>
   <data name="It’s in your queue" xml:space="preserve">
     <value>Il est dans votre file d'attente</value>
+  </data>
+  <data name="It’s on {0}." xml:space="preserve">
+    <value>Elle est sur {0}.</value>
   </data>
   <data name="It’s one of the charts your PUMBILITY is made of" xml:space="preserve">
     <value>Elle fait partie des charts qui composent votre PUMBILITY</value>
@@ -8011,6 +8488,9 @@
   </data>
   <data name="Joining…" xml:space="preserve">
     <value>Vous rejoignez le tournoi…</value>
+  </data>
+  <data name="Joins" xml:space="preserve">
+    <value>S’ajoutent</value>
   </data>
   <data name="Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes." xml:space="preserve">
     <value>Compteurs de jugements par chart, par niveau — la bande est le 80 % central des charts, la ligne la médiane, les points les extrêmes.</value>
@@ -8141,6 +8621,12 @@
   <data name="known" xml:space="preserve">
     <value>connu</value>
   </data>
+  <data name="Known for charts since Phoenix" xml:space="preserve">
+    <value>Connu pour les charts depuis Phoenix</value>
+  </data>
+  <data name="Known from Phoenix on" xml:space="preserve">
+    <value>Connu à partir de Phoenix</value>
+  </data>
   <data name="Knows when a run is lost, and steps off." xml:space="preserve">
     <value>Sait quand c'est perdu, et descend du pad.</value>
   </data>
@@ -8188,6 +8674,12 @@
   </data>
   <data name="Last import {0}" xml:space="preserve">
     <value>Dernier import {0}</value>
+  </data>
+  <data name="Last on {0}" xml:space="preserve">
+    <value>Dernier Mix : {0}</value>
+  </data>
+  <data name="Last on {0}, in {1}." xml:space="preserve">
+    <value>Dernier Mix : {0}, en {1}.</value>
   </data>
   <data name="Last Place" xml:space="preserve">
     <value>Dernière place</value>
@@ -8402,6 +8894,9 @@
   <data name="Length" xml:space="preserve">
     <value>Durée</value>
   </data>
+  <data name="Length unknown" xml:space="preserve">
+    <value>Durée inconnue</value>
+  </data>
   <data name="Less" xml:space="preserve">
     <value>Moins</value>
   </data>
@@ -8465,6 +8960,9 @@
   </data>
   <data name="Level basis" xml:space="preserve">
     <value>Base de niveau</value>
+  </data>
+  <data name="Level changes" xml:space="preserve">
+    <value>Changements de niveau</value>
   </data>
   <data name="Level changes across mixes, from the catalog record." xml:space="preserve">
     <value>Évolution du niveau au fil des Mix, d'après le catalogue.</value>
@@ -8843,6 +9341,9 @@
   <data name="longest combo {0}" xml:space="preserve">
     <value>combo max {0}</value>
   </data>
+  <data name="longest first" xml:space="preserve">
+    <value>le plus long d’abord</value>
+  </data>
   <data name="Longest run: {0}s" xml:space="preserve">
     <value>Plus longue série : {0} s</value>
   </data>
@@ -8929,6 +9430,9 @@
   </data>
   <data name="Lv {0}" xml:space="preserve">
     <value>Nv {0}</value>
+  </data>
+  <data name="Made together with" xml:space="preserve">
+    <value>En collaboration avec</value>
   </data>
   <data name="Made {0}" xml:space="preserve">
     <value>Créé le {0}</value>
@@ -9218,6 +9722,12 @@
   <data name="Missing charts" xml:space="preserve">
     <value>Charts manquants</value>
   </data>
+  <data name="Missing on {0}" xml:space="preserve">
+    <value>Absent sur {0}</value>
+  </data>
+  <data name="Missing on {0}, but on a mix before it." xml:space="preserve">
+    <value>Absents sur {0}, mais présents sur un Mix d’avant.</value>
+  </data>
   <data name="Missing tonight?" xml:space="preserve">
     <value>Il manque ce soir ?</value>
   </data>
@@ -9244,6 +9754,18 @@
   </data>
   <data name="Mixes" xml:space="preserve">
     <value>Mix</value>
+  </data>
+  <data name="Mixes it stood on" xml:space="preserve">
+    <value>Nombre de Mix</value>
+  </data>
+  <data name="Mixes it was on" xml:space="preserve">
+    <value>Nombre de Mix</value>
+  </data>
+  <data name="Mixes since 1999" xml:space="preserve">
+    <value>Les Mix depuis 1999</value>
+  </data>
+  <data name="Mixes, from {0} to today" xml:space="preserve">
+    <value>Mix, de {0} à aujourd’hui</value>
   </data>
   <data name="Moderate" xml:space="preserve">
     <value>Modérer</value>
@@ -9283,6 +9805,9 @@
   </data>
   <data name="More arrows than two feet can take" xml:space="preserve">
     <value>Trop de flèches pour deux pieds</value>
+  </data>
+  <data name="More by {0}" xml:space="preserve">
+    <value>Aussi de {0}</value>
   </data>
   <data name="More charts like the recent plays you crushed against your Peers." xml:space="preserve">
     <value>D'autres charts comme ceux que vous avez écrasés récemment face à vos pairs.</value>
@@ -9353,8 +9878,14 @@
   <data name="More tools" xml:space="preserve">
     <value>Autres outils</value>
   </data>
+  <data name="Most charts stayed as they were" xml:space="preserve">
+    <value>La plupart des charts n’ont pas changé</value>
+  </data>
   <data name="Most clears stall below {0} — the steepest step on this board." xml:space="preserve">
     <value>La plupart des clears bloquent sous {0} — la marche la plus raide de ce tableau.</value>
+  </data>
+  <data name="most first" xml:space="preserve">
+    <value>du plus au moins</value>
   </data>
   <data name="Most folders cleared" xml:space="preserve">
     <value>Le plus de dossiers terminés</value>
@@ -9377,6 +9908,9 @@
   <data name="Most members" xml:space="preserve">
     <value>Le plus de membres</value>
   </data>
+  <data name="most mixes" xml:space="preserve">
+    <value>le plus de Mix</value>
+  </data>
   <data name="Most new passes" xml:space="preserve">
     <value>Le plus de nouveaux pass</value>
   </data>
@@ -9394,6 +9928,9 @@
   </data>
   <data name="Most people: {0}." xml:space="preserve">
     <value>La plupart des gens : {0}.</value>
+  </data>
+  <data name="Most played" xml:space="preserve">
+    <value>Les plus joués</value>
   </data>
   <data name="Most Played Chart" xml:space="preserve">
     <value>Chart le plus joué</value>
@@ -9564,6 +10101,9 @@
   <data name="Name: {0}." xml:space="preserve">
     <value>{0}.</value>
   </data>
+  <data name="Names from before Exceed too: `everLevel = Crazy9`" xml:space="preserve">
+    <value>Les noms d’avant Exceed aussi : `everLevel = Crazy9`</value>
+  </data>
   <data name="Names on the world's boards" xml:space="preserve">
     <value>Classements mondiaux</value>
   </data>
@@ -9613,6 +10153,9 @@
   <data name="Never used" xml:space="preserve">
     <value>Jamais utilisée</value>
   </data>
+  <data name="Never {0}" xml:space="preserve">
+    <value>Jamais {0}</value>
+  </data>
   <data name="New" xml:space="preserve">
     <value>Récent</value>
   </data>
@@ -9630,6 +10173,15 @@
   </data>
   <data name="New bucket: 1 card from {0}" xml:space="preserve">
     <value>Nouveau groupe : 1 carte de {0}</value>
+  </data>
+  <data name="New charts" xml:space="preserve">
+    <value>Nouveaux charts</value>
+  </data>
+  <data name="New charts for {0} older song." xml:space="preserve">
+    <value>Nouveaux charts pour {0} ancienne chanson.</value>
+  </data>
+  <data name="New charts for {0} older songs." xml:space="preserve">
+    <value>Nouveaux charts pour {0} anciennes chansons.</value>
   </data>
   <data name="New charts Monday, midnight ET" xml:space="preserve">
     <value>Nouveaux charts lundi à minuit (ET)</value>
@@ -9667,6 +10219,9 @@
   <data name="New in this session" xml:space="preserve">
     <value>Nouveaux dans cette session</value>
   </data>
+  <data name="New in {0}" xml:space="preserve">
+    <value>Nouveautés {0}</value>
+  </data>
   <data name="New in {0} — {1} charts." xml:space="preserve">
     <value>Nouveau dans {0} — {1} charts.</value>
   </data>
@@ -9681,6 +10236,12 @@
   </data>
   <data name="New mix. Same you." xml:space="preserve">
     <value>Nouveau Mix. Toujours vous.</value>
+  </data>
+  <data name="New on this mix" xml:space="preserve">
+    <value>Nouveau sur ce Mix</value>
+  </data>
+  <data name="new on {0}" xml:space="preserve">
+    <value>nouvelle sur {0}</value>
   </data>
   <data name="New Page" xml:space="preserve">
     <value>Nouvelle page</value>
@@ -9697,14 +10258,26 @@
   <data name="New preset" xml:space="preserve">
     <value>Nouveau préréglage</value>
   </data>
+  <data name="New scale" xml:space="preserve">
+    <value>Nouvelle échelle</value>
+  </data>
   <data name="New Shoes?" xml:space="preserve">
     <value>Nouvelles baskets ?</value>
   </data>
   <data name="New Song Smell" xml:space="preserve">
     <value>Ça sent le neuf</value>
   </data>
+  <data name="New songs" xml:space="preserve">
+    <value>Nouvelles chansons</value>
+  </data>
   <data name="New songs first. The rest can wait." xml:space="preserve">
     <value>Les nouveautés d'abord. Le reste attendra.</value>
+  </data>
+  <data name="New songs: {0}." xml:space="preserve">
+    <value>Nouvelles chansons : {0}.</value>
+  </data>
+  <data name="New there" xml:space="preserve">
+    <value>Nouveau sur ce Mix</value>
   </data>
   <data name="New this week" xml:space="preserve">
     <value>Nouveau cette semaine</value>
@@ -9724,11 +10297,17 @@
   <data name="New you" xml:space="preserve">
     <value>Vous, après</value>
   </data>
+  <data name="newer" xml:space="preserve">
+    <value>plus récent</value>
+  </data>
   <data name="Newest" xml:space="preserve">
     <value>Récents</value>
   </data>
   <data name="Newest content" xml:space="preserve">
     <value>Contenu le plus récent</value>
+  </data>
+  <data name="newest first" xml:space="preserve">
+    <value>le plus récent d’abord</value>
   </data>
   <data name="Newest Score" xml:space="preserve">
     <value>Score le plus récent</value>
@@ -9871,6 +10450,9 @@
   <data name="No chart found for &quot;{0}&quot; on {1}." xml:space="preserve">
     <value>Aucun chart trouvé pour « {0} » sur {1}.</value>
   </data>
+  <data name="No chart has changed level more often than its {0}." xml:space="preserve">
+    <value>Aucun chart n’a changé de niveau plus souvent que son {0}.</value>
+  </data>
   <data name="No chart has this level." xml:space="preserve">
     <value>Aucune chart n'a ce niveau.</value>
   </data>
@@ -9880,8 +10462,29 @@
   <data name="No chart levels, songs or charts changed between {0} and {1} in Pump It Up." xml:space="preserve">
     <value>Aucun niveau, chanson ni chart n'a changé entre {0} et {1} dans Pump It Up.</value>
   </data>
+  <data name="No chart on any mix fits" xml:space="preserve">
+    <value>Aucun chart ne correspond, sur aucun Mix</value>
+  </data>
+  <data name="No chart on any mix fits all of it" xml:space="preserve">
+    <value>Aucun chart ne correspond à tout, sur aucun Mix</value>
+  </data>
+  <data name="No chart on these mixes fits" xml:space="preserve">
+    <value>Aucun chart ne correspond sur ces Mix</value>
+  </data>
+  <data name="No chart on these mixes fits all of it" xml:space="preserve">
+    <value>Aucun chart ne correspond à tout sur ces Mix</value>
+  </data>
+  <data name="No chart on {0} fits" xml:space="preserve">
+    <value>Aucun chart ne correspond sur {0}</value>
+  </data>
+  <data name="No chart on {0} fits all of it" xml:space="preserve">
+    <value>Aucun chart ne correspond à tout sur {0}</value>
+  </data>
   <data name="No chart's note count changed between {0} and {1}." xml:space="preserve">
     <value>Aucun chart n'a changé de nombre de notes entre {0} et {1}.</value>
+  </data>
+  <data name="no charts" xml:space="preserve">
+    <value>aucun chart</value>
   </data>
   <data name="No charts match these filters" xml:space="preserve">
     <value>Aucun chart ne correspond à ces filtres</value>
@@ -9921,6 +10524,9 @@
   </data>
   <data name="No Cutoff" xml:space="preserve">
     <value>Pas de date limite</value>
+  </data>
+  <data name="no data yet" xml:space="preserve">
+    <value>pas encore de données</value>
   </data>
   <data name="No Discord linked, so it takes nobody" xml:space="preserve">
     <value>Sans Discord lié, il n'accepte personne</value>
@@ -10000,6 +10606,9 @@
   <data name="No missing charts - every scraped board mapped to the catalog." xml:space="preserve">
     <value>Aucun chart manquant : tous les classements collectés correspondent au catalogue.</value>
   </data>
+  <data name="No mix has more charts." xml:space="preserve">
+    <value>Aucun Mix n’a davantage de charts.</value>
+  </data>
   <data name="No money in it." xml:space="preserve">
     <value>Pas d'argent là-dedans.</value>
   </data>
@@ -10011,6 +10620,9 @@
   </data>
   <data name="No new scores on {0}." xml:space="preserve">
     <value>Aucun nouveau score sur {0}.</value>
+  </data>
+  <data name="No new song." xml:space="preserve">
+    <value>Aucune nouvelle chanson.</value>
   </data>
   <data name="No note counts observed on this mix yet." xml:space="preserve">
     <value>Aucun nombre de notes observé sur ce Mix pour l'instant.</value>
@@ -10171,17 +10783,71 @@
   <data name="No snapshot yet - thresholds appear after the first weekly import." xml:space="preserve">
     <value>Pas encore d'instantané - les seuils apparaissent après le premier import hebdomadaire.</value>
   </data>
+  <data name="No song artist on any mix fits" xml:space="preserve">
+    <value>Aucun artiste ne correspond, sur aucun Mix</value>
+  </data>
+  <data name="No song artist on any mix fits all of it" xml:space="preserve">
+    <value>Aucun artiste ne correspond à tout, sur aucun Mix</value>
+  </data>
+  <data name="No song artist on these mixes fits" xml:space="preserve">
+    <value>Aucun artiste ne correspond sur ces Mix</value>
+  </data>
+  <data name="No song artist on these mixes fits all of it" xml:space="preserve">
+    <value>Aucun artiste ne correspond à tout sur ces Mix</value>
+  </data>
+  <data name="No song artist on {0} fits" xml:space="preserve">
+    <value>Aucun artiste ne correspond sur {0}</value>
+  </data>
+  <data name="No song artist on {0} fits all of it" xml:space="preserve">
+    <value>Aucun artiste ne correspond à tout sur {0}</value>
+  </data>
+  <data name="no song artists" xml:space="preserve">
+    <value>aucun artiste</value>
+  </data>
   <data name="No song called “{0}”" xml:space="preserve">
     <value>Aucune chanson nommée « {0} »</value>
   </data>
   <data name="No song called “{0}” in {1}" xml:space="preserve">
     <value>Aucune chanson nommée « {0} » sur {1}</value>
   </data>
+  <data name="No song has been on more mixes." xml:space="preserve">
+    <value>Aucune chanson n’a connu plus de Mix.</value>
+  </data>
+  <data name="No song has more charts." xml:space="preserve">
+    <value>Aucune chanson n’a davantage de charts.</value>
+  </data>
   <data name="No song has “{0}” in its name" xml:space="preserve">
     <value>Aucune chanson n'a « {0} » dans son titre</value>
   </data>
   <data name="No song is called just {0}." xml:space="preserve">
     <value>Aucune chanson ne s'appelle juste {0}.</value>
+  </data>
+  <data name="No song is faster." xml:space="preserve">
+    <value>Aucune chanson n’est plus rapide.</value>
+  </data>
+  <data name="No song is slower." xml:space="preserve">
+    <value>Aucune chanson n’est plus lente.</value>
+  </data>
+  <data name="No song on any mix fits" xml:space="preserve">
+    <value>Aucune chanson ne correspond, sur aucun Mix</value>
+  </data>
+  <data name="No song on any mix fits all of it" xml:space="preserve">
+    <value>Aucune chanson ne correspond à tout, sur aucun Mix</value>
+  </data>
+  <data name="No song on these mixes fits" xml:space="preserve">
+    <value>Aucune chanson ne correspond sur ces Mix</value>
+  </data>
+  <data name="No song on these mixes fits all of it" xml:space="preserve">
+    <value>Aucune chanson ne correspond à tout sur ces Mix</value>
+  </data>
+  <data name="No song on {0} fits" xml:space="preserve">
+    <value>Aucune chanson ne correspond sur {0}</value>
+  </data>
+  <data name="No song on {0} fits all of it" xml:space="preserve">
+    <value>Aucune chanson ne correspond à tout sur {0}</value>
+  </data>
+  <data name="no songs" xml:space="preserve">
+    <value>aucune chanson</value>
   </data>
   <data name="No sorting" xml:space="preserve">
     <value>Sans tri</value>
@@ -10194,6 +10860,27 @@
   </data>
   <data name="No state is called “{0}”." xml:space="preserve">
     <value>Aucun État ne s'appelle « {0} ».</value>
+  </data>
+  <data name="No step artist on any mix fits" xml:space="preserve">
+    <value>Aucun step artist ne correspond, sur aucun Mix</value>
+  </data>
+  <data name="No step artist on any mix fits all of it" xml:space="preserve">
+    <value>Aucun step artist ne correspond à tout, sur aucun Mix</value>
+  </data>
+  <data name="No step artist on these mixes fits" xml:space="preserve">
+    <value>Aucun step artist ne correspond sur ces Mix</value>
+  </data>
+  <data name="No step artist on these mixes fits all of it" xml:space="preserve">
+    <value>Aucun step artist ne correspond à tout sur ces Mix</value>
+  </data>
+  <data name="No step artist on {0} fits" xml:space="preserve">
+    <value>Aucun step artist ne correspond sur {0}</value>
+  </data>
+  <data name="No step artist on {0} fits all of it" xml:space="preserve">
+    <value>Aucun step artist ne correspond à tout sur {0}</value>
+  </data>
+  <data name="no step artists" xml:space="preserve">
+    <value>aucun step artist</value>
   </data>
   <data name="No suggestions right now — try a different goal, or import more scores first." xml:space="preserve">
     <value>Pas de suggestions pour le moment — essayez un autre objectif ou importez d'abord plus de scores.</value>
@@ -10273,6 +10960,9 @@
   <data name="nobody" xml:space="preserve">
     <value>personne</value>
   </data>
+  <data name="Nobody by that name among these charts." xml:space="preserve">
+    <value>Personne de ce nom parmi ces charts.</value>
+  </data>
   <data name="Nobody by that name." xml:space="preserve">
     <value>Personne de ce nom.</value>
   </data>
@@ -10284,6 +10974,9 @@
   </data>
   <data name="Nobody collects harder than you." xml:space="preserve">
     <value>Personne ne collectionne autant que vous.</value>
+  </data>
+  <data name="Nobody credited" xml:space="preserve">
+    <value>Personne de crédité</value>
   </data>
   <data name="Nobody dances with more people than you." xml:space="preserve">
     <value>Personne ne danse avec autant de monde que vous.</value>
@@ -10306,11 +10999,26 @@
   <data name="Nobody has a score here yet." xml:space="preserve">
     <value>Personne n'a encore de score ici.</value>
   </data>
+  <data name="Nobody has more charts." xml:space="preserve">
+    <value>Personne n’a davantage de charts.</value>
+  </data>
+  <data name="Nobody has more songs in the catalog." xml:space="preserve">
+    <value>Personne n’a davantage de chansons au catalogue.</value>
+  </data>
   <data name="Nobody has moved up this week." xml:space="preserve">
     <value>Personne n'a grimpé cette semaine.</value>
   </data>
   <data name="Nobody has played {0} yet this season." xml:space="preserve">
     <value>Personne n'a encore joué en {0} cette saison.</value>
+  </data>
+  <data name="Nobody has rated the charts of these mixes." xml:space="preserve">
+    <value>Personne n’a évalué les charts de ces Mix.</value>
+  </data>
+  <data name="Nobody has rated the charts of {0}." xml:space="preserve">
+    <value>Personne n’a évalué les charts sur {0}.</value>
+  </data>
+  <data name="Nobody has the charts of {0} yet." xml:space="preserve">
+    <value>Personne n’a encore les charts de {0}.</value>
   </data>
   <data name="Nobody here beats you on {0} Rise chart." xml:space="preserve">
     <value>Ici, personne ne vous bat sur {0} chart Rise.</value>
@@ -10350,6 +11058,9 @@
   </data>
   <data name="Nobody keeps a cooler head than you." xml:space="preserve">
     <value>Personne ne garde son sang-froid comme vous.</value>
+  </data>
+  <data name="Nobody knows {0} on {1}." xml:space="preserve">
+    <value>Personne ne connaît {0} sur {1}.</value>
   </data>
   <data name="Nobody left" xml:space="preserve">
     <value>Plus personne</value>
@@ -10410,6 +11121,9 @@
   </data>
   <data name="None given" xml:space="preserve">
     <value>Non renseigné</value>
+  </data>
+  <data name="None is on {0}. The last was on {1}." xml:space="preserve">
+    <value>Aucune n’est sur {0}. La dernière était sur {1}.</value>
   </data>
   <data name="None is saved on this device. An import asks for it." xml:space="preserve">
     <value>Aucun n'est enregistré sur cet appareil. Un import vous le demandera.</value>
@@ -10474,6 +11188,9 @@
   <data name="Not available on {0}." xml:space="preserve">
     <value>Non disponible sur {0}.</value>
   </data>
+  <data name="Not back again" xml:space="preserve">
+    <value>Pas un retour</value>
+  </data>
   <data name="Not because grades are worth more there — the span from a clean pass to an SSS+ fell from +{0} here to +{1} — but because a level fell further: Phoenix’s base is quadratic (+{2} at 20) against Phoenix 2’s flat +{3}. On Phoenix, passing one level higher takes a 900,000 to {4} to match on the chart you already have. That is why the ladder here is passing: the score lever is the expensive one." xml:space="preserve">
     <value>Non pas parce que les grades y valent plus — l'écart d'un pass propre à un SSS+ est tombé de +{0} ici à +{1} — mais parce qu'un niveau a chuté davantage : la base de Phoenix est quadratique (+{2} à 20) contre le +{3} plat de Phoenix 2. Sur Phoenix, égaler un pass un niveau plus haut demande de porter un 900 000 à {4} sur le chart que vous avez déjà. Voilà pourquoi l'échelle ici est le pass : le levier du score est le levier cher.</value>
   </data>
@@ -10488,6 +11205,9 @@
   </data>
   <data name="Not delivered" xml:space="preserve">
     <value>Non livré</value>
+  </data>
+  <data name="Not downrated" xml:space="preserve">
+    <value>Pas descendus</value>
   </data>
   <data name="not earned" xml:space="preserve">
     <value>non gagné</value>
@@ -10522,11 +11242,17 @@
   <data name="Not good" xml:space="preserve">
     <value>Problème</value>
   </data>
+  <data name="Not here" xml:space="preserve">
+    <value>Pas ici</value>
+  </data>
   <data name="Not in anyone's PUMBILITY" xml:space="preserve">
     <value>Dans aucune PUMBILITY</value>
   </data>
   <data name="Not in the directory" xml:space="preserve">
     <value>Pas dans l'annuaire</value>
+  </data>
+  <data name="Not in your Favorites" xml:space="preserve">
+    <value>Pas dans vos Favoris</value>
   </data>
   <data name="Not in your top 50" xml:space="preserve">
     <value>Absent de votre top 50</value>
@@ -10536,6 +11262,12 @@
   </data>
   <data name="not known" xml:space="preserve">
     <value>inconnu</value>
+  </data>
+  <data name="Not known for many older songs" xml:space="preserve">
+    <value>Inconnue pour beaucoup d’anciennes chansons</value>
+  </data>
+  <data name="Not known here" xml:space="preserve">
+    <value>Inconnu ici</value>
   </data>
   <data name="not known yet" xml:space="preserve">
     <value>pas encore connu</value>
@@ -10570,6 +11302,21 @@
   <data name="Not on this mix" xml:space="preserve">
     <value>Pas sur ce mix</value>
   </data>
+  <data name="Not on your To Do list" xml:space="preserve">
+    <value>Pas dans votre liste À Faire</value>
+  </data>
+  <data name="Not on {0}" xml:space="preserve">
+    <value>Pas sur {0}</value>
+  </data>
+  <data name="Not on {0}, and on nothing before it. They brought {1} chart." xml:space="preserve">
+    <value>Ni sur {0}, ni sur un Mix d’avant. Elles ont apporté {1} chart.</value>
+  </data>
+  <data name="Not on {0}, and on nothing before it. They brought {1} charts." xml:space="preserve">
+    <value>Ni sur {0}, ni sur un Mix d’avant. Elles ont apporté {1} charts.</value>
+  </data>
+  <data name="Not on {0}:" xml:space="preserve">
+    <value>Pas sur {0} :</value>
+  </data>
   <data name="Not one doubles play on Phoenix 2." xml:space="preserve">
     <value>Pas une seule partie en doubles sur Phoenix 2.</value>
   </data>
@@ -10579,6 +11326,9 @@
   <data name="Not Passed" xml:space="preserve">
     <value>Non passé</value>
   </data>
+  <data name="Not passed on {0}" xml:space="preserve">
+    <value>Non passé sur {0}</value>
+  </data>
   <data name="Not played" xml:space="preserve">
     <value>Non joué</value>
   </data>
@@ -10587,6 +11337,30 @@
   </data>
   <data name="not played yet · {0} on the board" xml:space="preserve">
     <value>pas encore joué · {0} au tableau</value>
+  </data>
+  <data name="not played, {0} chart" xml:space="preserve">
+    <value>non joué, {0} chart</value>
+  </data>
+  <data name="not played, {0} charts" xml:space="preserve">
+    <value>non joué, {0} charts</value>
+  </data>
+  <data name="not played, {0} song" xml:space="preserve">
+    <value>non joué, {0} chanson</value>
+  </data>
+  <data name="not played, {0} song artist" xml:space="preserve">
+    <value>non joué, {0} artiste</value>
+  </data>
+  <data name="not played, {0} song artists" xml:space="preserve">
+    <value>non joué, {0} artistes</value>
+  </data>
+  <data name="not played, {0} songs" xml:space="preserve">
+    <value>non joué, {0} chansons</value>
+  </data>
+  <data name="not played, {0} step artist" xml:space="preserve">
+    <value>non joué, {0} step artist</value>
+  </data>
+  <data name="not played, {0} step artists" xml:space="preserve">
+    <value>non joué, {0} step artists</value>
   </data>
   <data name="Not Rated" xml:space="preserve">
     <value>Non noté</value>
@@ -10615,8 +11389,17 @@
   <data name="not started" xml:space="preserve">
     <value>pas commencé</value>
   </data>
+  <data name="Not stepped by {0}" xml:space="preserve">
+    <value>Steps faits sans {0}</value>
+  </data>
+  <data name="Not there" xml:space="preserve">
+    <value>Absente</value>
+  </data>
   <data name="Not touched" xml:space="preserve">
     <value>Non touchées</value>
+  </data>
+  <data name="Not uprated" xml:space="preserve">
+    <value>Pas montés</value>
   </data>
   <data name="Not verified" xml:space="preserve">
     <value>Serveur non vérifié</value>
@@ -10691,6 +11474,9 @@
   <data name="Nothing after the number." xml:space="preserve">
     <value>Rien après le nombre.</value>
   </data>
+  <data name="Nothing at this address" xml:space="preserve">
+    <value>Rien à cette adresse</value>
+  </data>
   <data name="nothing below good" xml:space="preserve">
     <value>rien sous good</value>
   </data>
@@ -10754,8 +11540,23 @@
   <data name="Nothing is being sent to it until it is." xml:space="preserve">
     <value>Rien ne lui est envoyé tant qu'il ne l'est pas.</value>
   </data>
+  <data name="Nothing is called that. This is {0}" xml:space="preserve">
+    <value>Rien ne porte ce nom. Voici {0}</value>
+  </data>
+  <data name="Nothing is called “{0}” on any mix" xml:space="preserve">
+    <value>Rien ne s’appelle « {0} » sur aucun Mix</value>
+  </data>
+  <data name="Nothing is called “{0}” on these mixes" xml:space="preserve">
+    <value>Rien ne s’appelle « {0} » sur ces Mix</value>
+  </data>
+  <data name="Nothing is called “{0}” on {1}" xml:space="preserve">
+    <value>Rien ne s’appelle « {0} » sur {1}</value>
+  </data>
   <data name="Nothing is called “{0}” on {1}." xml:space="preserve">
     <value>Rien ne s'appelle « {0} » sur {1}.</value>
+  </data>
+  <data name="Nothing is called “{0}”, on any mix" xml:space="preserve">
+    <value>Rien ne s’appelle « {0} », sur aucun Mix</value>
   </data>
   <data name="Nothing is capped. Harder charts are faded, still tickable." xml:space="preserve">
     <value>Rien n'est plafonné. Les charts plus dures sont atténuées, mais restent cochables.</value>
@@ -10808,6 +11609,9 @@
   <data name="Nothing on your desk." xml:space="preserve">
     <value>Rien à traiter.</value>
   </data>
+  <data name="Nothing on {0}" xml:space="preserve">
+    <value>Rien sur {0}</value>
+  </data>
   <data name="Nothing passed here yet." xml:space="preserve">
     <value>Aucun pass ici pour l'instant.</value>
   </data>
@@ -10819,6 +11623,9 @@
   </data>
   <data name="Nothing picked yet." xml:space="preserve">
     <value>Aucun dossier choisi.</value>
+  </data>
+  <data name="nothing played yet" xml:space="preserve">
+    <value>encore rien joué</value>
   </data>
   <data name="Nothing runs here" xml:space="preserve">
     <value>Rien ne tourne ici</value>
@@ -10904,6 +11711,9 @@
   <data name="now" xml:space="preserve">
     <value>maintenant</value>
   </data>
+  <data name="Now slide to the other end" xml:space="preserve">
+    <value>Glissez maintenant à l’autre bout</value>
+  </data>
   <data name="Now You Can Play the Game" xml:space="preserve">
     <value>Voilà, vous pouvez jouer</value>
   </data>
@@ -10913,8 +11723,17 @@
   <data name="Now, the last seven days" xml:space="preserve">
     <value>Maintenant, les sept derniers jours</value>
   </data>
+  <data name="Nowhere" xml:space="preserve">
+    <value>Nulle part</value>
+  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
+  </data>
+  <data name="NPS unknown" xml:space="preserve">
+    <value>NPS inconnu</value>
+  </data>
+  <data name="NPS {0}" xml:space="preserve">
+    <value>NPS {0}</value>
   </data>
   <data name="Number" xml:space="preserve">
     <value>Chiffre</value>
@@ -10957,6 +11776,9 @@
   </data>
   <data name="of songs" xml:space="preserve">
     <value>de chansons</value>
+  </data>
+  <data name="Of songs that were there before." xml:space="preserve">
+    <value>De chansons déjà là avant.</value>
   </data>
   <data name="of this plan is what you actually banked" xml:space="preserve">
     <value>de ce plan est ce que vous avez réellement engrangé</value>
@@ -11060,17 +11882,26 @@
   <data name="Old folder" xml:space="preserve">
     <value>Ancien dossier</value>
   </data>
+  <data name="Old scale" xml:space="preserve">
+    <value>Ancienne échelle</value>
+  </data>
   <data name="Old scores beaten" xml:space="preserve">
     <value>Anciens scores battus</value>
   </data>
   <data name="Old you" xml:space="preserve">
     <value>Vous, avant</value>
   </data>
+  <data name="older" xml:space="preserve">
+    <value>plus ancien</value>
+  </data>
   <data name="Older mixes ({0})" xml:space="preserve">
     <value>Mix anciens ({0})</value>
   </data>
   <data name="Oldest" xml:space="preserve">
     <value>Premier</value>
+  </data>
+  <data name="oldest first" xml:space="preserve">
+    <value>le plus ancien d’abord</value>
   </data>
   <data name="Oldest Score" xml:space="preserve">
     <value>Score le plus ancien</value>
@@ -11117,8 +11948,20 @@
   <data name="On its way" xml:space="preserve">
     <value>En route</value>
   </data>
+  <data name="On mix" xml:space="preserve">
+    <value>Sur le Mix</value>
+  </data>
   <data name="on neither list" xml:space="preserve">
     <value>dans aucune des deux</value>
+  </data>
+  <data name="On neither of your lists" xml:space="preserve">
+    <value>Dans aucune de vos listes</value>
+  </data>
+  <data name="On one of your lists" xml:space="preserve">
+    <value>Dans l’une de vos listes</value>
+  </data>
+  <data name="On other mixes" xml:space="preserve">
+    <value>Sur d’autres Mix</value>
   </data>
   <data name="On other mixes: {0}" xml:space="preserve">
     <value>Sur d'autres Mix : {0}</value>
@@ -11210,14 +12053,26 @@
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>Sur {0} parties perdues : {1} fois la dose habituelle de Goods et de Bads par Miss.</value>
   </data>
+  <data name="On {0} mix: {1}" xml:space="preserve">
+    <value>Sur {0} Mix : {1}</value>
+  </data>
+  <data name="On {0} mixes: {1}" xml:space="preserve">
+    <value>Sur {0} Mix : {1}</value>
+  </data>
   <data name="On {0} of the last 14 days" xml:space="preserve">
     <value>{0} des 14 derniers jours</value>
   </data>
   <data name="On {0} old charts: old you {1}, new you {2}." xml:space="preserve">
     <value>Sur {0} anciens charts : {1} avant, {2} après.</value>
   </data>
+  <data name="On {0} there are letters, and no scores." xml:space="preserve">
+    <value>Sur {0}, il y a des lettres, et pas de scores.</value>
+  </data>
   <data name="On {0} this is {1}." xml:space="preserve">
     <value>Sur {0}, cela vaut {1}.</value>
+  </data>
+  <data name="On {0}, and not on {1}. Your scores on them stay." xml:space="preserve">
+    <value>Sur {0}, et pas sur {1}. Vos scores sont conservés.</value>
   </data>
   <data name="On — your scores show on leaderboards and in communities" xml:space="preserve">
     <value>Activé : vos scores apparaissent dans les leaderboards et les communautés</value>
@@ -11237,6 +12092,9 @@
   <data name="Once you save this, nothing is sent until your server has answered with it. What players import in between isn’t sent later." xml:space="preserve">
     <value>Dès que vous sauvegardez, plus rien n'est envoyé tant que votre serveur n'a pas renvoyé ce secret. Ce que les joueurs importent entre-temps n'est pas envoyé après coup.</value>
   </data>
+  <data name="Once {0}" xml:space="preserve">
+    <value>A été {0}</value>
+  </data>
   <data name="One artist, again and again." xml:space="preserve">
     <value>Un artiste, encore et encore.</value>
   </data>
@@ -11245,6 +12103,12 @@
   </data>
   <data name="One break every N notes" xml:space="preserve">
     <value>Une cassure toutes les N notes</value>
+  </data>
+  <data name="one by {0}, on {1}" xml:space="preserve">
+    <value>une de {0}, sur {1}</value>
+  </data>
+  <data name="one by {0}, on {1} to {2}" xml:space="preserve">
+    <value>une de {0}, sur {1} à {2}</value>
   </data>
   <data name="One card from each level" xml:space="preserve">
     <value>Une carte de chaque niveau</value>
@@ -11263,6 +12127,9 @@
   </data>
   <data name="One chart took over." xml:space="preserve">
     <value>Un chart a pris le pouvoir.</value>
+  </data>
+  <data name="One chart, on one mix. Only {0} other songs are like that." xml:space="preserve">
+    <value>Un chart, sur un Mix. Seules {0} autres chansons sont dans ce cas.</value>
   </data>
   <data name="One color from dark to bright. It reads the same for every kind of color vision." xml:space="preserve">
     <value>Une seule couleur, du sombre au clair. Elle se lit pareil quelle que soit la vision des couleurs.</value>
@@ -11480,6 +12347,12 @@
   <data name="Only members see who plays here." xml:space="preserve">
     <value>Seuls les membres voient qui joue ici.</value>
   </data>
+  <data name="Only on {0}" xml:space="preserve">
+    <value>Seulement sur {0}</value>
+  </data>
+  <data name="only on {0} (small)" xml:space="preserve">
+    <value>seulement sur {0}</value>
+  </data>
   <data name="Only people with a link see it" xml:space="preserve">
     <value>Visible uniquement avec un lien</value>
   </data>
@@ -11495,6 +12368,9 @@
   <data name="Only songs with a changed chart are listed." xml:space="preserve">
     <value>Seules les chansons dont un chart a changé sont listées.</value>
   </data>
+  <data name="Only the charts with: {0}" xml:space="preserve">
+    <value>Seulement les charts avec : {0}</value>
+  </data>
   <data name="Only the colors change. The mix every page shows stays the one in the top bar." xml:space="preserve">
     <value>Seules les couleurs changent. Le Mix affiché sur chaque page reste celui de la barre du haut.</value>
   </data>
@@ -11506,6 +12382,15 @@
   </data>
   <data name="Only the six arrows in the middle" xml:space="preserve">
     <value>Seulement les six flèches du milieu</value>
+  </data>
+  <data name="Only the song artists with: {0}" xml:space="preserve">
+    <value>Seulement les artistes avec : {0}</value>
+  </data>
+  <data name="Only the songs with: {0}" xml:space="preserve">
+    <value>Seulement les chansons avec : {0}</value>
+  </data>
+  <data name="Only the step artists with: {0}" xml:space="preserve">
+    <value>Seulement les step artists avec : {0}</value>
   </data>
   <data name="Only the three arrows on one side" xml:space="preserve">
     <value>Seulement les trois flèches d'un côté</value>
@@ -11537,8 +12422,14 @@
   <data name="Only {0} chart fits." xml:space="preserve">
     <value>Seulement {0} chart convient.</value>
   </data>
+  <data name="Only {0} chart has changed level more often than its {1}." xml:space="preserve">
+    <value>Seul {0} chart a changé de niveau plus souvent que son {1}.</value>
+  </data>
   <data name="Only {0} charts fit." xml:space="preserve">
     <value>Seulement {0} charts conviennent.</value>
+  </data>
+  <data name="Only {0} charts have changed level more often than its {1}." xml:space="preserve">
+    <value>Seuls {0} charts ont changé de niveau plus souvent que son {1}.</value>
   </data>
   <data name="Only {0} charts match your filters" xml:space="preserve">
     <value>Seulement {0} charts correspondent à vos filtres</value>
@@ -11552,6 +12443,24 @@
   <data name="only {0} have PG" xml:space="preserve">
     <value>seuls {0} ont le PG</value>
   </data>
+  <data name="Only {0} mix has more charts." xml:space="preserve">
+    <value>Seul {0} Mix a plus de charts.</value>
+  </data>
+  <data name="Only {0} mixes have more charts." xml:space="preserve">
+    <value>Seuls {0} Mix ont plus de charts.</value>
+  </data>
+  <data name="Only {0} name has more charts." xml:space="preserve">
+    <value>Seul {0} nom a plus de charts.</value>
+  </data>
+  <data name="Only {0} name has more songs in the catalog." xml:space="preserve">
+    <value>Seul {0} nom a plus de chansons au catalogue.</value>
+  </data>
+  <data name="Only {0} names have more charts." xml:space="preserve">
+    <value>Seuls {0} noms ont plus de charts.</value>
+  </data>
+  <data name="Only {0} names have more songs in the catalog." xml:space="preserve">
+    <value>Seuls {0} noms ont plus de chansons au catalogue.</value>
+  </data>
   <data name="Only {0} of this player's charts are on the chart boards, so this list may be missing some of their best." xml:space="preserve">
     <value>Seuls {0} des charts de ce joueur figurent sur les leaderboards de charts : il se peut qu'il manque à cette liste certains de ses meilleurs.</value>
   </data>
@@ -11560,6 +12469,33 @@
   </data>
   <data name="Only {0} players had this kind of year." xml:space="preserve">
     <value>Seuls {0} joueurs ont eu ce genre d'année.</value>
+  </data>
+  <data name="Only {0} so far" xml:space="preserve">
+    <value>Seulement {0} jusqu’ici</value>
+  </data>
+  <data name="Only {0} song has been on more mixes." xml:space="preserve">
+    <value>Seule {0} chanson a connu plus de Mix.</value>
+  </data>
+  <data name="Only {0} song has more charts." xml:space="preserve">
+    <value>Seule {0} chanson a plus de charts.</value>
+  </data>
+  <data name="Only {0} song is faster." xml:space="preserve">
+    <value>Seule {0} chanson est plus rapide.</value>
+  </data>
+  <data name="Only {0} song is slower." xml:space="preserve">
+    <value>Seule {0} chanson est plus lente.</value>
+  </data>
+  <data name="Only {0} songs are faster." xml:space="preserve">
+    <value>Seules {0} chansons sont plus rapides.</value>
+  </data>
+  <data name="Only {0} songs are slower." xml:space="preserve">
+    <value>Seules {0} chansons sont plus lentes.</value>
+  </data>
+  <data name="Only {0} songs have been on more mixes." xml:space="preserve">
+    <value>Seules {0} chansons ont connu plus de Mix.</value>
+  </data>
+  <data name="Only {0} songs have more charts." xml:space="preserve">
+    <value>Seules {0} chansons ont plus de charts.</value>
   </data>
   <data name="Open" xml:space="preserve">
 	  <value>Ouvert</value>
@@ -11652,6 +12588,9 @@
   <data name="Optional. Players see a link to it next to your tool. If you ask to be listed, DrMurloc reads it before approving." xml:space="preserve">
     <value>Facultatif. Les joueurs voient un lien vers lui à côté de votre outil. Si vous demandez à être listé, DrMurloc le lit avant d'approuver.</value>
   </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
   <data name="or better" xml:space="preserve">
     <value>ou mieux</value>
   </data>
@@ -11699,6 +12638,9 @@
   </data>
   <data name="over 20 misses" xml:space="preserve">
     <value>plus de 20 misses</value>
+  </data>
+  <data name="Over a year ago" xml:space="preserve">
+    <value>Il y a plus d’un an</value>
   </data>
   <data name="Over half of every title in the game." xml:space="preserve">
     <value>Plus de la moitié des titres du jeu.</value>
@@ -11808,6 +12750,9 @@
   <data name="Pass — colored by plate · PG glows" xml:space="preserve">
     <value>Pass — coloré par plaque · le PG brille</value>
   </data>
+  <data name="Pass: {0}" xml:space="preserve">
+    <value>Pass : {0}</value>
+  </data>
   <data name="Passed" xml:space="preserve">
     <value>Passé</value>
   </data>
@@ -11835,14 +12780,32 @@
   <data name="Passed after {0} others had failed it." xml:space="preserve">
     <value>Passé là où {0} autres s'étaient cassé les dents.</value>
   </data>
+  <data name="Passed anywhere" xml:space="preserve">
+    <value>Passé quelque part</value>
+  </data>
   <data name="Passed first try. {0} of {1} others did." xml:space="preserve">
     <value>Passé du premier coup. Chez les autres : {0} sur {1}.</value>
   </data>
   <data name="Passed in other mixes" xml:space="preserve">
     <value>Réussi dans d'autres Mix</value>
   </data>
+  <data name="Passed nowhere" xml:space="preserve">
+    <value>Passé nulle part</value>
+  </data>
+  <data name="Passed on" xml:space="preserve">
+    <value>Passé sur</value>
+  </data>
   <data name="Passed on another mix" xml:space="preserve">
     <value>Passé sur un autre Mix</value>
+  </data>
+  <data name="Passed on XX, not here yet" xml:space="preserve">
+    <value>Passé sur XX, pas encore ici</value>
+  </data>
+  <data name="Passed on {0}" xml:space="preserve">
+    <value>Passé sur {0}</value>
+  </data>
+  <data name="Passed somewhere" xml:space="preserve">
+    <value>Passé quelque part</value>
   </data>
   <data name="Passed the Canon D co-op." xml:space="preserve">
     <value>Le co-op de Canon D : passé.</value>
@@ -11873,6 +12836,9 @@
   </data>
   <data name="Passed {0}." xml:space="preserve">
     <value>{0} : passé.</value>
+  </data>
+  <data name="Passed: here, or anywhere?" xml:space="preserve">
+    <value>Passé : ici, ou n’importe où ?</value>
   </data>
   <data name="Passes" xml:space="preserve">
     <value>Passes</value>
@@ -12332,6 +13298,9 @@
   <data name="PIU Scores Boards" xml:space="preserve">
     <value>Classements PIU Scores</value>
   </data>
+  <data name="PIU Scores brings your scores over from your PIUGAME account, and keeps them when a new mix comes." xml:space="preserve">
+    <value>PIU Scores récupère vos scores depuis votre compte PIUGAME, et les garde quand un nouveau Mix arrive.</value>
+  </data>
   <data name="PIU Scores calls" xml:space="preserve">
     <value>PIU Scores appelle</value>
   </data>
@@ -12560,6 +13529,9 @@
   </data>
   <data name="Played on {0} days of the last 7" xml:space="preserve">
     <value>A joué {0} jours sur les 7 derniers</value>
+  </data>
+  <data name="played on {0} of {1}" xml:space="preserve">
+    <value>joué sur {0} Mix sur {1}</value>
   </data>
   <data name="Played together" xml:space="preserve">
     <value>Chansons à deux</value>
@@ -12801,6 +13773,9 @@
   <data name="PP" xml:space="preserve">
     <value>PP</value>
   </data>
+  <data name="PQL" xml:space="preserve">
+    <value>PQL</value>
+  </data>
   <data name="PQL: Added in" xml:space="preserve">
     <value>Ajoutée dans</value>
   </data>
@@ -12839,6 +13814,12 @@
   </data>
   <data name="PQL: Notes per second" xml:space="preserve">
     <value>Notes par seconde</value>
+  </data>
+  <data name="PQL: nothing" xml:space="preserve">
+    <value>rien</value>
+  </data>
+  <data name="PQL: nowhere" xml:space="preserve">
+    <value>nulle part</value>
   </data>
   <data name="PQL: oldest" xml:space="preserve">
     <value>le plus ancien</value>
@@ -12902,6 +13883,9 @@
   </data>
   <data name="Press on" xml:space="preserve">
     <value>À vos touches</value>
+  </data>
+  <data name="Press once for yes, twice for no." xml:space="preserve">
+    <value>Appuyez une fois pour oui, deux fois pour non.</value>
   </data>
   <data name="Press one to restore it" xml:space="preserve">
     <value>Appuyez pour en remettre une</value>
@@ -13277,6 +14261,9 @@
   <data name="Quick calculator" xml:space="preserve">
     <value>Calculateur rapide</value>
   </data>
+  <data name="Quick filters" xml:space="preserve">
+    <value>Filtres rapides</value>
+  </data>
   <data name="Quick picks" xml:space="preserve">
     <value>Choix rapides</value>
   </data>
@@ -13454,6 +14441,12 @@
   <data name="Rate limited" xml:space="preserve">
     <value>Limités</value>
   </data>
+  <data name="Rated higher than on {0}, by the level {1} gives them." xml:space="preserve">
+    <value>De niveau plus haut que sur {0}, classés selon leur niveau sur {1}.</value>
+  </data>
+  <data name="Rated lower than on {0}, by the level {1} gives them." xml:space="preserve">
+    <value>De niveau plus bas que sur {0}, classés selon leur niveau sur {1}.</value>
+  </data>
   <data name="Rates about like other {0}s" xml:space="preserve">
     <value>Se classe à peu près comme les autres {0}</value>
   </data>
@@ -13487,6 +14480,9 @@
   </data>
   <data name="Re-rated" xml:space="preserve">
     <value>Reclassés</value>
+  </data>
+  <data name="Re-stepped" xml:space="preserve">
+    <value>Re-chorégraphiés</value>
   </data>
   <data name="Re-stepped — {0} notes, was {1}." xml:space="preserve">
     <value>Re-chorégraphié — {0} notes, contre {1} avant.</value>
@@ -13559,6 +14555,9 @@
   </data>
   <data name="Reads As Grade" xml:space="preserve">
     <value>Cela correspond à {0}.</value>
+  </data>
+  <data name="Reads: {0}" xml:space="preserve">
+    <value>Compris : {0}</value>
   </data>
   <data name="Ready" xml:space="preserve">
     <value>Prêt</value>
@@ -13710,6 +14709,9 @@
   <data name="Record a score by hand for any chart." xml:space="preserve">
     <value>Saisissez un score à la main pour n'importe quel chart.</value>
   </data>
+  <data name="Record a score on {0}" xml:space="preserve">
+    <value>Enregistrer un score sur {0}</value>
+  </data>
   <data name="Record a session" xml:space="preserve">
     <value>Enregistrer une session</value>
   </data>
@@ -13808,6 +14810,9 @@
   </data>
   <data name="Rejected" xml:space="preserve">
     <value>Refusé</value>
+  </data>
+  <data name="Release" xml:space="preserve">
+    <value>Sortie</value>
   </data>
   <data name="Release date" xml:space="preserve">
     <value>Date de sortie</value>
@@ -14273,6 +15278,9 @@
   <data name="Same days, every week." xml:space="preserve">
     <value>Mêmes jours, toutes les semaines.</value>
   </data>
+  <data name="Same name, on the steps" xml:space="preserve">
+    <value>Même nom, step artist</value>
+  </data>
   <data name="Same score, now with {0}" xml:space="preserve">
     <value>Même score, maintenant avec {0}</value>
   </data>
@@ -14535,6 +15543,9 @@
   </data>
   <data name="Scoring level **{0:0.0}** (listed {1})" xml:space="preserve">
     <value>Niveau de scoring **{0:0.0}** (affiché {1})</value>
+  </data>
+  <data name="Scoring level {0}" xml:space="preserve">
+    <value>Niveau de score {0}</value>
   </data>
   <data name="scoring tables re-cut" xml:space="preserve">
     <value>barèmes retaillés</value>
@@ -14803,6 +15814,9 @@
   <data name="Search words: mix-changes" xml:space="preserve">
     <value>réévalué, changement de niveau, chansons retirées, nouveautés, comparer</value>
   </data>
+  <data name="Search words: mixes" xml:space="preserve">
+    <value>changements de mix, versions, réévalué, changement de niveau, chansons retirées, nouveautés, comparer, mise à jour</value>
+  </data>
   <data name="Search words: my-2026-recap" xml:space="preserve">
     <value>bilan, résumé, rétrospective, année</value>
   </data>
@@ -14889,6 +15903,15 @@
   </data>
   <data name="Search words: singles" xml:space="preserve">
     <value>simple, simples</value>
+  </data>
+  <data name="Search words: song-artists" xml:space="preserve">
+    <value>compositeur, musicien, chanteur, producteur</value>
+  </data>
+  <data name="Search words: songs" xml:space="preserve">
+    <value>morceaux, musiques, toutes les chansons, anciennes chansons</value>
+  </data>
+  <data name="Search words: step-artists" xml:space="preserve">
+    <value>auteur des pas, créateur de charts, stepmaker</value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
     <value>difficulté, facile, difficile, dossier, surcoté, sous-coté</value>
@@ -15072,6 +16095,9 @@
   </data>
   <data name="See your merge" xml:space="preserve">
     <value>Voir votre fusion</value>
+  </data>
+  <data name="See {0} on All Mixes" xml:space="preserve">
+    <value>Voir {0} sur tous les Mix</value>
   </data>
   <data name="See {0}'s page" xml:space="preserve">
     <value>Passer chez {0}</value>
@@ -15461,6 +16487,9 @@
   <data name="shorter" xml:space="preserve">
     <value>plus court</value>
   </data>
+  <data name="shortest first" xml:space="preserve">
+    <value>le plus court d’abord</value>
+  </data>
   <data name="Should both fit, or is one enough?" xml:space="preserve">
     <value>Faut-il les deux, ou un seul suffit ?</value>
   </data>
@@ -15588,6 +16617,24 @@
   <data name="Show {0} more" xml:space="preserve">
     <value>Voir {0} de plus</value>
   </data>
+  <data name="Show {0} song" xml:space="preserve">
+    <value>Voir {0} chanson</value>
+  </data>
+  <data name="Show {0} song artist" xml:space="preserve">
+    <value>Voir {0} artiste</value>
+  </data>
+  <data name="Show {0} song artists" xml:space="preserve">
+    <value>Voir {0} artistes</value>
+  </data>
+  <data name="Show {0} songs" xml:space="preserve">
+    <value>Voir {0} chansons</value>
+  </data>
+  <data name="Show {0} step artist" xml:space="preserve">
+    <value>Voir {0} step artist</value>
+  </data>
+  <data name="Show {0} step artists" xml:space="preserve">
+    <value>Voir {0} step artists</value>
+  </data>
   <data name="Show {0} unshared charts" xml:space="preserve">
     <value>Afficher {0} charts non partagés</value>
   </data>
@@ -15678,6 +16725,12 @@
   <data name="Sign in to record." xml:space="preserve">
     <value>Connectez-vous pour enregistrer.</value>
   </data>
+  <data name="Sign in to see how many of the {0} charts on {1} you’ve passed." xml:space="preserve">
+    <value>Connectez-vous pour voir combien des {0} charts sur {1} vous avez passés.</value>
+  </data>
+  <data name="Sign in to see if you’ve passed the one chart on {0}." xml:space="preserve">
+    <value>Connectez-vous pour voir si vous avez passé le seul chart sur {0}.</value>
+  </data>
   <data name="Sign in to see this page" xml:space="preserve">
     <value>Connectez-vous pour voir cette page</value>
   </data>
@@ -15738,6 +16791,9 @@
   <data name="Since {0} · {1} clicks in all" xml:space="preserve">
     <value>Depuis le {0} · {1} clics en tout</value>
   </data>
+  <data name="Since {0}, on {1} mixes" xml:space="preserve">
+    <value>Depuis {0}, sur {1} Mix</value>
+  </data>
   <data name="Since {0}: {1}." xml:space="preserve">
     <value>Depuis le {0} : {1}.</value>
   </data>
@@ -15747,11 +16803,23 @@
   <data name="Single hue" xml:space="preserve">
     <value>Teinte unique</value>
   </data>
+  <data name="Single Perf." xml:space="preserve">
+    <value>Single Perf.</value>
+  </data>
   <data name="Single Performance" xml:space="preserve">
     <value>Single Performance</value>
   </data>
   <data name="Single {0}" xml:space="preserve">
     <value>Single {0}</value>
+  </data>
+  <data name="Single {0}: {1}" xml:space="preserve">
+    <value>Single {0} : {1}</value>
+  </data>
+  <data name="Single {0}: {1} chart" xml:space="preserve">
+    <value>Single {0} : {1} chart</value>
+  </data>
+  <data name="Single {0}: {1} charts" xml:space="preserve">
+    <value>Single {0} : {1} charts</value>
   </data>
   <data name="Single, Double, Co-op and their kinds" xml:space="preserve">
     <value>Single, Double, Co-op et leurs variantes</value>
@@ -15800,6 +16868,9 @@
   </data>
   <data name="Singles up to {0}" xml:space="preserve">
     <value>Singles jusqu'au {0}</value>
+  </data>
+  <data name="Singles up, doubles down. A bar opens its charts." xml:space="preserve">
+    <value>Singles en haut, doubles en bas. Une barre ouvre ses charts.</value>
   </data>
   <data name="Singles vs Doubles" xml:space="preserve">
     <value>Singles vs Doubles</value>
@@ -15880,6 +16951,9 @@
   <data name="Slide along the bars to pick your levels" xml:space="preserve">
     <value>Glissez sur les barres pour choisir vos niveaux</value>
   </data>
+  <data name="Slide, or hold for a stretch" xml:space="preserve">
+    <value>Glissez, ou maintenez pour une plage</value>
+  </data>
   <data name="Slim" xml:space="preserve">
     <value>Mince</value>
   </data>
@@ -15891,6 +16965,9 @@
   </data>
   <data name="Slowest BPM" xml:space="preserve">
     <value>BPM le plus lent</value>
+  </data>
+  <data name="slowest first" xml:space="preserve">
+    <value>le plus lent d’abord</value>
   </data>
   <data name="So As are worthless?" xml:space="preserve">
     <value>Donc les A ne valent rien ?</value>
@@ -15910,11 +16987,20 @@
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
     <value>Certains ajustements pour les fautes de frappe ou les différences de conventions de nommage ont été pris en compte. Les noms de chansons ne sont pas sensibles à la casse. (Notez que certains semblent identiques car ce sont des ajustements d'espaces blancs)</value>
   </data>
+  <data name="Some charts credit nobody" xml:space="preserve">
+    <value>Certains charts ne créditent personne</value>
+  </data>
   <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
     <value>Certaines chansons de Phoenix 2 ne se débloquent qu'avec un compte RISE lié. Tant que cette option est désactivée, les tier lists et les suggestions ne les montrent pas.</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
     <value>Certains joueurs maintiennent déjà leurs scores via des Spreadsheets.</value>
+  </data>
+  <data name="Some songs have no BPM" xml:space="preserve">
+    <value>Certaines chansons n’ont pas de BPM</value>
+  </data>
+  <data name="Some songs have none" xml:space="preserve">
+    <value>Certaines chansons n’en ont pas</value>
   </data>
   <data name="Some step artists are mislabeled in the wild — we report what the community knows." xml:space="preserve">
     <value>Certains step artists sont mal étiquetés — on affiche ce que la communauté sait.</value>
@@ -15945,6 +17031,15 @@
   </data>
   <data name="Song Artist" xml:space="preserve">
     <value>Artiste de la chanson</value>
+  </data>
+  <data name="Song artist not known" xml:space="preserve">
+    <value>Artiste inconnu</value>
+  </data>
+  <data name="Song Artists" xml:space="preserve">
+    <value>Artistes</value>
+  </data>
+  <data name="Song Artists on {0}" xml:space="preserve">
+    <value>Artistes sur {0}</value>
   </data>
   <data name="song by {0}" xml:space="preserve">
     <value>chanson de {0}</value>
@@ -15980,6 +17075,9 @@
   <data name="Song Types" xml:space="preserve">
     <value>Types de chanson</value>
   </data>
+  <data name="song, artist, S18" xml:space="preserve">
+    <value>chanson, artiste, S18</value>
+  </data>
   <data name="Songs" xml:space="preserve">
     <value>Chansons</value>
   </data>
@@ -16007,6 +17105,9 @@
   <data name="Sort by" xml:space="preserve">
     <value>Trier par</value>
   </data>
+  <data name="Sorted by {0}, {1}" xml:space="preserve">
+    <value>Trié par {0}, {1}</value>
+  </data>
   <data name="Source" xml:space="preserve">
     <value>Source</value>
   </data>
@@ -16030,6 +17131,9 @@
   </data>
   <data name="Speed" xml:space="preserve">
     <value>Vitesse</value>
+  </data>
+  <data name="Speed and length" xml:space="preserve">
+    <value>Vitesse et durée</value>
   </data>
   <data name="Speed changes" xml:space="preserve">
     <value>Changements de vitesse</value>
@@ -16134,6 +17238,9 @@
   <data name="Start here" xml:space="preserve">
     <value>Pour commencer</value>
   </data>
+  <data name="Start over" xml:space="preserve">
+    <value>Recommencer</value>
+  </data>
   <data name="Start with" xml:space="preserve">
     <value>Commencer par</value>
   </data>
@@ -16221,6 +17328,9 @@
   <data name="stays" xml:space="preserve">
     <value>reste</value>
   </data>
+  <data name="Stays the same" xml:space="preserve">
+    <value>Reste constante</value>
+  </data>
   <data name="Steady speed" xml:space="preserve">
     <value>Vitesse constante</value>
   </data>
@@ -16228,11 +17338,17 @@
 	  <value>Step Artist</value>
 	  <comment>Step Artist</comment>
   </data>
+  <data name="Step artist not known" xml:space="preserve">
+    <value>Step artist inconnu</value>
+  </data>
   <data name="Step artists" xml:space="preserve">
     <value>Step artists</value>
   </data>
   <data name="Step artists and the PIU devs are community too." xml:space="preserve">
     <value>Les step artists et les développeurs de PIU font aussi partie de la communauté.</value>
+  </data>
+  <data name="Step Artists on {0}" xml:space="preserve">
+    <value>Step artists sur {0}</value>
   </data>
   <data name="Step chart" xml:space="preserve">
 	  <value>Partition des pas</value>
@@ -16717,6 +17833,9 @@
   <data name="The arc" xml:space="preserve">
     <value>L&apos;arc</value>
   </data>
+  <data name="The arcade cut" xml:space="preserve">
+    <value>La version arcade</value>
+  </data>
   <data name="The arcade opens some Phoenix 2 songs only to players whose account is linked to RISE, the PC game." xml:space="preserve">
     <value>En arcade, certaines chansons de Phoenix 2 ne se débloquent que pour les joueurs dont le compte est lié à RISE, le jeu PC.</value>
   </data>
@@ -16888,6 +18007,12 @@
   <data name="The fifty charts your PUMBILITY is the sum of, grouped by what each is worth to you — its place, its value, and the score that earned it." xml:space="preserve">
     <value>Les cinquante Charts qui composent ton PUMBILITY, regroupés selon ce que chacun vaut pour toi — sa place, sa valeur et le score qui l'a obtenue.</value>
   </data>
+  <data name="The filter isn’t finished" xml:space="preserve">
+    <value>Le filtre n’est pas fini</value>
+  </data>
+  <data name="The filter isn’t finished." xml:space="preserve">
+    <value>Le filtre n’est pas fini.</value>
+  </data>
   <data name="The first 100 scores of an import arrive. When there are more, a link says where to ask for the rest with your key." xml:space="preserve">
     <value>Les 100 premiers scores d'un import. S'il y en a plus, un lien indique où demander le reste avec votre clé.</value>
   </data>
@@ -17016,6 +18141,9 @@
   </data>
   <data name="The hard ones that are neither" xml:space="preserve">
     <value>Les difficiles qui ne sont ni l'un ni l'autre</value>
+  </data>
+  <data name="The hardest is {0}." xml:space="preserve">
+    <value>Le plus dur : {0}.</value>
   </data>
   <data name="The hardest of them" xml:space="preserve">
     <value>Les plus durs</value>
@@ -17155,6 +18283,12 @@
   <data name="The middle of your peers." xml:space="preserve">
     <value>Le milieu de vos pairs.</value>
   </data>
+  <data name="The mix it first came out on" xml:space="preserve">
+    <value>Le Mix où il est apparu</value>
+  </data>
+  <data name="The mixes you’ve passed it on. One that fits is enough" xml:space="preserve">
+    <value>Les Mix où vous l’avez passé. Un seul qui correspond suffit</value>
+  </data>
   <data name="The month, {0}" xml:space="preserve">
     <value>Classement du mois, {0}</value>
   </data>
@@ -17185,6 +18319,9 @@
   <data name="The name may be wrong, or it’s private." xml:space="preserve">
     <value>Le nom est peut-être incorrect, ou elle est privée.</value>
   </data>
+  <data name="The name of a song artist too, {0} songs" xml:space="preserve">
+    <value>Aussi un nom d’artiste, {0} chansons</value>
+  </data>
   <data name="The National Anthem" xml:space="preserve">
     <value>L'hymne national</value>
   </data>
@@ -17202,6 +18339,9 @@
   </data>
   <data name="The next session here turns the lights on." xml:space="preserve">
     <value>La prochaine session ici rallumera les lumières.</value>
+  </data>
+  <data name="The number of notes isn’t what it was, so the steps changed." xml:space="preserve">
+    <value>Le nombre de notes n’est plus le même : les pas ont donc changé.</value>
   </data>
   <data name="The number on its bubble. S20 is Singles only, 20 is either side" xml:space="preserve">
     <value>Le numéro dans sa bulle. S20, c'est Singles seulement ; 20, c'est les deux côtés</value>
@@ -17230,6 +18370,24 @@
   <data name="The one before" xml:space="preserve">
     <value>La précédente</value>
   </data>
+  <data name="the one by nobody known" xml:space="preserve">
+    <value>celle sans artiste connu</value>
+  </data>
+  <data name="the one by {0}" xml:space="preserve">
+    <value>celle de {0}</value>
+  </data>
+  <data name="The one chart" xml:space="preserve">
+    <value>Le seul chart</value>
+  </data>
+  <data name="The one chart of {1}" xml:space="preserve">
+    <value>Le seul chart de {1}</value>
+  </data>
+  <data name="The one chart {1} didn’t have" xml:space="preserve">
+    <value>Le seul chart qui manquait sur {1}</value>
+  </data>
+  <data name="the one from {0}" xml:space="preserve">
+    <value>celle parue sur {0}</value>
+  </data>
   <data name="The one you connected yourself goes on." xml:space="preserve">
     <value>Celui que vous avez connecté vous-même continue.</value>
   </data>
@@ -17238,6 +18396,12 @@
   </data>
   <data name="The ones worth framing" xml:space="preserve">
     <value>Ceux qui méritent un cadre</value>
+  </data>
+  <data name="The ones you haven’t" xml:space="preserve">
+    <value>Ceux qui restent</value>
+  </data>
+  <data name="The ones you haven’t played" xml:space="preserve">
+    <value>Ceux que vous n’avez pas joués</value>
   </data>
   <data name="The only time this is readable. Copy it somewhere safe now." xml:space="preserve">
     <value>Le seul moment où elle est lisible. Copiez-la tout de suite en lieu sûr.</value>
@@ -17515,6 +18679,9 @@
   <data name="The Whole Buffet" xml:space="preserve">
     <value>Buffet à volonté</value>
   </data>
+  <data name="The whole mix" xml:space="preserve">
+    <value>Le Mix entier</value>
+  </data>
   <data name="The Whole Set" xml:space="preserve">
     <value>La totale</value>
   </data>
@@ -17605,6 +18772,9 @@
   <data name="There was an unknown error while parsing the file" xml:space="preserve">
     <value>Une erreur inconnue est survenue lors de l'analyse du fichier</value>
   </data>
+  <data name="There was no {0} on {1}. {2} had it." xml:space="preserve">
+    <value>Il n’y a pas eu de {0} sur {1}. C’était sur {2}.</value>
+  </data>
   <data name="There's nothing at this address — it may have moved with a mix, or it never existed. The search knows every chart." xml:space="preserve">
     <value>Il n'y a rien à cette adresse — elle a peut-être changé avec un Mix, ou n'a jamais existé. La recherche connaît tous les charts.</value>
   </data>
@@ -17643,6 +18813,9 @@
   </data>
   <data name="These ladders are priced against Hardmode charts only." xml:space="preserve">
     <value>Ces échelles sont calculées uniquement sur les charts Hardmode.</value>
+  </data>
+  <data name="these mixes" xml:space="preserve">
+    <value>ces Mix</value>
   </data>
   <data name="These three get you closer" xml:space="preserve">
     <value>Ces trois charts vous en rapprochent</value>
@@ -17832,6 +19005,9 @@
   </data>
   <data name="This is the name other players see — on leaderboards, in communities, and on tier lists. Most people use their game tag." xml:space="preserve">
     <value>C'est le nom que les autres joueurs voient : dans les leaderboards, les communautés et les tier lists. La plupart utilisent leur pseudo en jeu.</value>
+  </data>
+  <data name="This is the only song by {0} in the catalog." xml:space="preserve">
+    <value>C’est la seule chanson de {0} au catalogue.</value>
   </data>
   <data name="This is the only time you'll see it." xml:space="preserve">
     <value>C'est la seule fois où vous la verrez.</value>
@@ -18070,6 +19246,9 @@
   <data name="Through sharing with all tools" xml:space="preserve">
     <value>Via le partage avec tous les outils</value>
   </data>
+  <data name="Through the mixes" xml:space="preserve">
+    <value>Au fil des Mix</value>
+  </data>
   <data name="Through {0}" xml:space="preserve">
     <value>Jusqu'à {0}</value>
   </data>
@@ -18186,6 +19365,12 @@
   </data>
   <data name="To page" xml:space="preserve">
     <value>À la page</value>
+  </data>
+  <data name="To pass, for its level" xml:space="preserve">
+    <value>À passer, pour son niveau</value>
+  </data>
+  <data name="To score, for its level" xml:space="preserve">
+    <value>À scorer, pour son niveau</value>
   </data>
   <data name="to see the titles it reaches." xml:space="preserve">
     <value>pour voir les titres qu'elle atteint.</value>
@@ -18439,6 +19624,9 @@
   <data name="Try a song, a player, or a level like {0}" xml:space="preserve">
     <value>Essayez une chanson, un joueur ou un niveau comme {0}</value>
   </data>
+  <data name="Try a song, an artist, a mix, or a level like {0}" xml:space="preserve">
+    <value>Essayez une chanson, un artiste, un Mix ou un niveau comme {0}</value>
+  </data>
   <data name="Try again" xml:space="preserve">
     <value>Réessayer</value>
   </data>
@@ -18550,6 +19738,9 @@
   <data name="Two Perfect Games. Same song, same second." xml:space="preserve">
     <value>Deux Perfect Games. Même chanson, même seconde.</value>
   </data>
+  <data name="Two songs have this name." xml:space="preserve">
+    <value>Deux chansons portent ce nom.</value>
+  </data>
   <data name="Two versions" xml:space="preserve">
     <value>Deux versions</value>
   </data>
@@ -18618,6 +19809,9 @@
   </data>
   <data name="Unblock" xml:space="preserve">
     <value>Débloquer</value>
+  </data>
+  <data name="Unchanged" xml:space="preserve">
+    <value>Inchangés</value>
   </data>
   <data name="Unchanged Charts:" xml:space="preserve">
     <value>Charts inchangés :</value>
@@ -18806,6 +20000,9 @@
   <data name="Updated {0} members. {1} couldn't be updated; the next check tries again." xml:space="preserve">
     <value>{0} membres mis à jour. {1} n'ont pas pu être mis à jour ; la prochaine vérification réessaiera.</value>
   </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
   <data name="Upload a JSON file to create Phoenix 2 songs and charts in bulk." xml:space="preserve">
     <value>Téléversez un fichier JSON pour créer les chansons et charts Phoenix 2 en masse.</value>
   </data>
@@ -18844,6 +20041,18 @@
   </data>
   <data name="Upper end" xml:space="preserve">
     <value>Valeur maximale</value>
+  </data>
+  <data name="Uprated" xml:space="preserve">
+    <value>Montés</value>
+  </data>
+  <data name="Uprated from {0}" xml:space="preserve">
+    <value>Montés vs {0}</value>
+  </data>
+  <data name="Uprated on this mix" xml:space="preserve">
+    <value>Montés sur ce Mix</value>
+  </data>
+  <data name="Uprated or downrated" xml:space="preserve">
+    <value>Montés ou descendus</value>
   </data>
   <data name="Upscore" xml:space="preserve">
     <value>Upscore</value>
@@ -19067,6 +20276,24 @@
   <data name="Warming up the pad" xml:space="preserve">
     <value>Chauffage du pad</value>
   </data>
+  <data name="Was it on this mix?" xml:space="preserve">
+    <value>Était-il sur ce Mix ?</value>
+  </data>
+  <data name="Was on a mix after {0}" xml:space="preserve">
+    <value>A été sur un Mix après {0}</value>
+  </data>
+  <data name="Was on a mix before {0}" xml:space="preserve">
+    <value>A été sur un Mix avant {0}</value>
+  </data>
+  <data name="Was on {0}" xml:space="preserve">
+    <value>A été sur {0}</value>
+  </data>
+  <data name="Was on {0} or newer" xml:space="preserve">
+    <value>A été sur {0} ou après</value>
+  </data>
+  <data name="Was on {0} or older" xml:space="preserve">
+    <value>A été sur {0} ou avant</value>
+  </data>
   <data name="Was {0}" xml:space="preserve">
     <value>{0} avant</value>
   </data>
@@ -19078,6 +20305,9 @@
   </data>
   <data name="Watch" xml:space="preserve">
     <value>Regarder</value>
+  </data>
+  <data name="Watch it" xml:space="preserve">
+    <value>Voir la vidéo</value>
   </data>
   <data name="Watch on your phone" xml:space="preserve">
     <value>À suivre sur votre téléphone</value>
@@ -19250,6 +20480,9 @@
   <data name="What a miss actually costs you, and how much clean combo it takes to earn it back." xml:space="preserve">
     <value>Ce qu'un Miss vous coûte réellement, et combien de combo propre il faut pour le regagner.</value>
   </data>
+  <data name="What a mix did to a chart: `Uprated`, `Downrated` or `Back`." xml:space="preserve">
+    <value>Ce qu’un Mix a fait d’un chart : `Uprated`, `Downrated` ou `Back`.</value>
+  </data>
   <data name="What a player reads in the directory before deciding whether to connect." xml:space="preserve">
     <value>Ce qu'un joueur lit dans l'annuaire avant de décider de se connecter.</value>
   </data>
@@ -19277,6 +20510,9 @@
   <data name="What can it do?" xml:space="preserve">
     <value>Que sait-il faire ?</value>
   </data>
+  <data name="What changed" xml:space="preserve">
+    <value>Ce qui a changé</value>
+  </data>
   <data name="What changed underneath you" xml:space="preserve">
     <value>Ce qui a changé sous vos pieds</value>
   </data>
@@ -19301,6 +20537,9 @@
   <data name="What each round draws" xml:space="preserve">
     <value>Le tirage de chaque tour</value>
   </data>
+  <data name="What else it does" xml:space="preserve">
+    <value>Ce qu’il fait d’autre</value>
+  </data>
   <data name="What fails is tried five times in all, over about an hour. After that it isn’t sent again." xml:space="preserve">
     <value>Ce qui échoue est tenté cinq fois en tout, sur une heure environ. Ensuite, ce n'est plus renvoyé.</value>
   </data>
@@ -19315,6 +20554,9 @@
   </data>
   <data name="What going public changes" xml:space="preserve">
     <value>Ce qui change si vous passez en public</value>
+  </data>
+  <data name="What happened to it" xml:space="preserve">
+    <value>Son histoire</value>
   </data>
   <data name="What happens to your password" xml:space="preserve">
     <value>Ce que devient votre mot de passe</value>
@@ -19366,6 +20608,9 @@
   </data>
   <data name="What it would add to your PUMBILITY, measured against your bar as it stands" xml:space="preserve">
     <value>Ce que ça ajouterait à ta PUMBILITY, mesuré face à ta barre actuelle</value>
+  </data>
+  <data name="What its last mix here did to it" xml:space="preserve">
+    <value>Ce qui a changé sur son dernier Mix ici</value>
   </data>
   <data name="What it’s about, a sign, and what you want." xml:space="preserve">
     <value>Le sujet, un signe, et ce que vous voulez.</value>
@@ -19442,6 +20687,9 @@
   <data name="What the marks mean" xml:space="preserve">
     <value>Ce que veulent dire les marques</value>
   </data>
+  <data name="What the mix did to it, against the mix before" xml:space="preserve">
+    <value>Ce que le Mix en a fait, par rapport au Mix d’avant</value>
+  </data>
   <data name="What the reporter saw ({0})" xml:space="preserve">
     <value>Ce que le signaleur a vu ({0})</value>
   </data>
@@ -19456,6 +20704,9 @@
   </data>
   <data name="What the steps ask of you. A chart has up to three" xml:space="preserve">
     <value>Ce que les pas vous demandent. Une chart en a jusqu'à trois</value>
+  </data>
+  <data name="What they ask for" xml:space="preserve">
+    <value>Ce qu’exigent ses pas</value>
   </data>
   <data name="What they moved is still being worked out." xml:space="preserve">
     <value>Ce que ça change est encore en cours de calcul.</value>
@@ -19511,6 +20762,9 @@
   <data name="What you haven’t passed has none" xml:space="preserve">
     <value>Ce que vous n'avez pas passé n'en a pas</value>
   </data>
+  <data name="What you haven’t passed has none, and mixes before Phoenix give letters alone" xml:space="preserve">
+    <value>Ce que vous n’avez pas passé n’en a pas, et les Mix d’avant Phoenix ne donnent que des lettres</value>
+  </data>
   <data name="What you haven’t played has none" xml:space="preserve">
     <value>Ce que vous n'avez pas joué n'en a pas</value>
   </data>
@@ -19553,8 +20807,14 @@
   <data name="What you’re aiming for" xml:space="preserve">
     <value>Ce que vous visez</value>
   </data>
+  <data name="What you’ve passed nowhere has none" xml:space="preserve">
+    <value>Ce que vous n’avez passé nulle part n’en a pas</value>
+  </data>
   <data name="What {0} becomes" xml:space="preserve">
     <value>Ce que devient {0}</value>
+  </data>
+  <data name="What {0} did to it" xml:space="preserve">
+    <value>Ce qui a changé sur {0}</value>
   </data>
   <data name="What {0} has been up to" xml:space="preserve">
     <value>Pendant ce temps, chez {0}</value>
@@ -19573,6 +20833,9 @@
   </data>
   <data name="What’s kept about you" xml:space="preserve">
     <value>Ce qui est conservé sur vous</value>
+  </data>
+  <data name="What’s listed" xml:space="preserve">
+    <value>Ce qui est listé</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>Quand</value>
@@ -19610,11 +20873,20 @@
   <data name="When somebody adds you, they show up here." xml:space="preserve">
     <value>Quand quelqu'un vous ajoute, il apparaît ici.</value>
   </data>
+  <data name="When the songs came" xml:space="preserve">
+    <value>Arrivée des chansons</value>
+  </data>
   <data name="when you are done, or have a friend do it while you play." xml:space="preserve">
     <value>quand vous avez fini, ou faites-le faire par un ami pendant que vous jouez.</value>
   </data>
   <data name="When you last imported and what it saved" xml:space="preserve">
     <value>Vos derniers imports et ce qu'ils ont enregistré</value>
+  </data>
+  <data name="When you set it" xml:space="preserve">
+    <value>Date du score</value>
+  </data>
+  <data name="Where a chart first came out." xml:space="preserve">
+    <value>Là où un chart est apparu.</value>
   </data>
   <data name="Where every song starts you." xml:space="preserve">
     <value>Là où chaque chanson vous place au départ.</value>
@@ -19697,6 +20969,9 @@
   <data name="Where your scores sit" xml:space="preserve">
     <value>Où se situent tes scores</value>
   </data>
+  <data name="Which change" xml:space="preserve">
+    <value>Quel changement</value>
+  </data>
   <data name="Which Chart Did You Play" xml:space="preserve">
     <value>Quelle chart avez-vous jouée ?</value>
   </data>
@@ -19721,6 +20996,9 @@
   <data name="Which mix (defaults to Phoenix 2)" xml:space="preserve">
     <value>Quel Mix (par défaut Phoenix 2)</value>
   </data>
+  <data name="Which mixes" xml:space="preserve">
+    <value>Quels Mix</value>
+  </data>
   <data name="Which of your communities" xml:space="preserve">
     <value>Laquelle de vos communautés</value>
   </data>
@@ -19732,6 +21010,9 @@
   </data>
   <data name="Which session is shown" xml:space="preserve">
     <value>Session affichée</value>
+  </data>
+  <data name="Which songs" xml:space="preserve">
+    <value>Quelles chansons</value>
   </data>
   <data name="While it’s on, any tool can read your scores once its maker has linked their Discord, so DrMurloc, who runs PIU Scores, can reach them. Left out are the tools you block and those that want your PIUGame session: you connect those yourself. A public profile turns this on. Turning it off stops them all at once, but they may keep what they already collected." xml:space="preserve">
     <value>Tant que ce réglage est activé, n'importe quel outil peut lire vos scores dès que son auteur a lié son Discord : DrMurloc, qui gère PIU Scores, a ainsi un moyen de contact. Exceptions : les outils que vous bloquez et ceux qui veulent votre session PIUGame, que vous connectez vous-même. Un profil public active ce réglage. Le désactiver les arrête tous d'un coup, mais ils peuvent garder ce qu'ils ont déjà collecté.</value>
@@ -19805,6 +21086,18 @@
   <data name="Who made the song" xml:space="preserve">
     <value>Qui a fait la chanson</value>
   </data>
+  <data name="Who made the song, alone, with others or under another name" xml:space="preserve">
+    <value>Qui a fait la chanson, en solo, à plusieurs ou sous un autre nom</value>
+  </data>
+  <data name="Who made the songs, and which ones" xml:space="preserve">
+    <value>Qui a fait les chansons, et lesquelles</value>
+  </data>
+  <data name="Who made the steps, alone or with others" xml:space="preserve">
+    <value>Qui a fait les pas, en solo ou à plusieurs</value>
+  </data>
+  <data name="Who made the steps, and which charts" xml:space="preserve">
+    <value>Qui a fait les pas, et de quels charts</value>
+  </data>
   <data name="Who played lately" xml:space="preserve">
     <value>Qui a joué récemment</value>
   </data>
@@ -19816,6 +21109,9 @@
   </data>
   <data name="Who runs what you made" xml:space="preserve">
     <value>Qui gère ce que vous avez créé</value>
+  </data>
+  <data name="Who stepped them" xml:space="preserve">
+    <value>Qui a fait les pas</value>
   </data>
   <data name="Who times me?" xml:space="preserve">
     <value>Qui me chronomètre ?</value>
@@ -19849,6 +21145,9 @@
   </data>
   <data name="Whoever still has it sees that it doesn’t work. Players who came in by it stay connected." xml:space="preserve">
     <value>Ceux qui l'ont encore verront qu'il ne marche plus. Les joueurs arrivés par ce lien restent connectés.</value>
+  </data>
+  <data name="Whole songs" xml:space="preserve">
+    <value>Chansons entières</value>
   </data>
   <data name="Whose scores" xml:space="preserve">
     <value>Joueurs affichés</value>
@@ -19909,6 +21208,9 @@
   </data>
   <data name="With both in one filter the brackets are written in as it runs, so you can see how it was read." xml:space="preserve">
     <value>Avec les deux dans un même filtre, les parenthèses s'ajoutent quand il se lance : vous voyez comment il a été lu.</value>
+  </data>
+  <data name="With pictures" xml:space="preserve">
+    <value>Avec images</value>
   </data>
   <data name="With that turned back on, another import brings them back." xml:space="preserve">
     <value>Si vous réactivez l'option, un autre import les ramènera.</value>
@@ -20263,6 +21565,9 @@
   </data>
   <data name="You have no PUMBILITY peers for this type yet — a pool of {0} charts lights them up." xml:space="preserve">
     <value>Vous n'avez pas encore de pairs PUMBILITY pour ce type : un pool de {0} charts les fait apparaître.</value>
+  </data>
+  <data name="You have no scores on another mix." xml:space="preserve">
+    <value>Vous n’avez aucun score sur un autre Mix.</value>
   </data>
   <data name="you have none yet" xml:space="preserve">
     <value>vous n'en avez pas encore</value>
@@ -20708,6 +22013,9 @@
   <data name="Your best, {0}, would be #{1}" xml:space="preserve">
     <value>Votre record, {0}, serait #{1}</value>
   </data>
+  <data name="Your best: {0}" xml:space="preserve">
+    <value>Votre meilleur : {0}</value>
+  </data>
   <data name="Your chart's current value, bottom right." xml:space="preserve">
     <value>La valeur actuelle de votre chart, en bas à droite.</value>
   </data>
@@ -20822,6 +22130,9 @@
   <data name="Your grade" xml:space="preserve">
     <value>Votre grade</value>
   </data>
+  <data name="Your grade, or better" xml:space="preserve">
+    <value>Votre grade, ou mieux</value>
+  </data>
   <data name="Your grades, passes and skills in one folder" xml:space="preserve">
     <value>Vos grades, vos pass et vos compétences dans un dossier</value>
   </data>
@@ -20905,6 +22216,9 @@
   </data>
   <data name="Your list currently matches the community's on every rated chart." xml:space="preserve">
     <value>Votre liste correspond pour l'instant à celle de la communauté sur tous les charts évalués.</value>
+  </data>
+  <data name="Your lists" xml:space="preserve">
+    <value>Vos listes</value>
   </data>
   <data name="Your love life" xml:space="preserve">
     <value>Votre vie amoureuse</value>
@@ -21077,6 +22391,9 @@
   <data name="Your progress" xml:space="preserve">
     <value>Ta progression</value>
   </data>
+  <data name="Your progress on all mixes" xml:space="preserve">
+    <value>Votre progression sur tous les Mix</value>
+  </data>
   <data name="Your projected top 50" xml:space="preserve">
     <value>Votre top 50 projeté</value>
   </data>
@@ -21155,8 +22472,17 @@
   <data name="Your scores enter by themselves when you import them." xml:space="preserve">
     <value>Vos scores y entrent tout seuls quand vous les importez.</value>
   </data>
+  <data name="Your scores on other mixes" xml:space="preserve">
+    <value>Vos scores sur d’autres Mix</value>
+  </data>
+  <data name="Your scores on the mix it shows" xml:space="preserve">
+    <value>Vos scores sur le Mix affiché</value>
+  </data>
   <data name="Your scores on this mix as a spreadsheet" xml:space="preserve">
     <value>Vos scores de ce Mix, dans un tableur</value>
+  </data>
+  <data name="Your scores on {0}" xml:space="preserve">
+    <value>Vos scores sur {0}</value>
   </data>
   <data name="Your scores stay yours to show. They power the aggregate analysis behind the tier lists, but your name and history are never public unless you switch them on." xml:space="preserve">
     <value>Vos scores ne se montrent que si vous le décidez. Ils alimentent l'analyse agrégée derrière les tier lists, mais votre nom et votre historique ne sont jamais publics sans votre accord.</value>
@@ -21320,6 +22646,9 @@
   <data name="Yours alone" xml:space="preserve">
     <value>À toi seul</value>
   </data>
+  <data name="Yours first" xml:space="preserve">
+    <value>Les vôtres d’abord</value>
+  </data>
   <data name="Yours now — Suggest a set to retune." xml:space="preserve">
     <value>À vous désormais — Suggérer un set pour le réajuster.</value>
   </data>
@@ -21392,6 +22721,12 @@
   <data name="You’ve passed it on this mix" xml:space="preserve">
     <value>Vous l'avez passée sur ce Mix</value>
   </data>
+  <data name="You’ve passed {0} of {1} on {2}." xml:space="preserve">
+    <value>Sur {2}, vous en avez passé {0} sur {1}.</value>
+  </data>
+  <data name="You’ve passed {0} of {1}." xml:space="preserve">
+    <value>Vous en avez passé {0} sur {1}.</value>
+  </data>
   <data name="You’ve played all of these and passed none" xml:space="preserve">
     <value>Vous avez joué tous ces charts, sans aucun pass</value>
   </data>
@@ -21416,6 +22751,9 @@
   <data name="`and`: both have to fit." xml:space="preserve">
     <value>`and` : il faut les deux.</value>
   </data>
+  <data name="`everLevel`: every level it has stood at. `level` is the one it has now." xml:space="preserve">
+    <value>`everLevel` : tous les niveaux qu’il a eus. `level`, c’est celui d’aujourd’hui.</value>
+  </data>
   <data name="`level = D` holds Doubles, Half-Doubles and Double Performances." xml:space="preserve">
     <value>`level = D` contient les Doubles, les Half-Doubles et les Double Performances.</value>
   </data>
@@ -21424,6 +22762,9 @@
   </data>
   <data name="`none` goes with `=` or `&lt;&gt;`." xml:space="preserve">
     <value>`none` va avec `=` ou `&lt;&gt;`.</value>
+  </data>
+  <data name="`none` is nowhere" xml:space="preserve">
+    <value>`none`, c’est nulle part</value>
   </data>
   <data name="`none`: nobody knows it yet." xml:space="preserve">
     <value>`none` : personne ne le sait encore.</value>
@@ -21434,8 +22775,20 @@
   <data name="`not` goes on to the end" xml:space="preserve">
     <value>`not` va jusqu'au bout</value>
   </data>
+  <data name="`onMix &lt;&gt; 'Phoenix 2'` is what Phoenix 2 hasn’t got" xml:space="preserve">
+    <value>`onMix &lt;&gt; 'Phoenix 2'`, c’est ce que Phoenix 2 n’a pas</value>
+  </data>
+  <data name="`onMix`: every mix that has had the chart, not only the one you look at." xml:space="preserve">
+    <value>`onMix` : tous les Mix qui ont eu le chart, pas seulement celui que vous regardez.</value>
+  </data>
   <data name="`or`: one of them is enough. The brackets say what goes together." xml:space="preserve">
     <value>`or` : un seul suffit. Les parenthèses disent ce qui va ensemble.</value>
+  </data>
+  <data name="`passedOn`: where you’ve passed it. `passed` alone is about the mix its card shows." xml:space="preserve">
+    <value>`passedOn` : là où vous l’avez passé. `passed` seul parle du Mix affiché sur sa carte.</value>
+  </data>
+  <data name="`passed` asks about the mix a card shows. `passedOn` asks about all of them." xml:space="preserve">
+    <value>`passed` porte sur le Mix affiché sur la carte. `passedOn` porte sur tous les Mix.</value>
   </data>
   <data name="`s20-22`, `d21+` or `s20 d21` is enough. `D` alone is every Double" xml:space="preserve">
     <value>`s20-22`, `d21+` ou `s20 d21` suffit. `D` seul, c'est tous les Doubles</value>
@@ -21533,6 +22886,9 @@
   <data name="{0} and {1} more" xml:space="preserve">
     <value>{0} et {1} de plus</value>
   </data>
+  <data name="{0} are about you. Sign in to use them." xml:space="preserve">
+    <value>{0} parlent de vous. Connectez-vous pour les utiliser.</value>
+  </data>
   <data name="{0} are still in the game." xml:space="preserve">
     <value>{0} sont encore dans le jeu.</value>
   </data>
@@ -21611,6 +22967,9 @@
   <data name="{0} broken runs made it to the end" xml:space="preserve">
 	  <value>{0} essais échoués sont allés au bout</value>
   </data>
+  <data name="{0} by {1}" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="{0} came in #{1}" xml:space="preserve">
     <value>{0} se classe #{1}</value>
   </data>
@@ -21668,6 +23027,9 @@
   <data name="{0} cards. Change how many" xml:space="preserve">
     <value>{0} cartes. Changer le nombre</value>
   </data>
+  <data name="{0} change" xml:space="preserve">
+    <value>{0} modification</value>
+  </data>
   <data name="{0} changed {1} chart levels from {2} — {3} harder, {4} easier — added {5} songs and removed {6}." xml:space="preserve">
     <value>{0} a changé le niveau de {1} charts par rapport à {2} — {3} plus durs, {4} plus faciles — {5} chansons ajoutées et {6} retirées.</value>
   </data>
@@ -21677,11 +23039,20 @@
   <data name="{0} chart" xml:space="preserve">
     <value>{0} chart</value>
   </data>
+  <data name="{0} chart couldn’t be compared." xml:space="preserve">
+    <value>{0} chart n’a pas pu être comparé.</value>
+  </data>
+  <data name="{0} chart in the chart list" xml:space="preserve">
+    <value>{0} chart dans la liste des charts</value>
+  </data>
   <data name="{0} chart on Rise" xml:space="preserve">
     <value>{0} chart sur Rise</value>
   </data>
   <data name="{0} chart on Rise, and none on a pad this year." xml:space="preserve">
     <value>{0} chart sur Rise, et pas un seul sur le pad cette année.</value>
+  </data>
+  <data name="{0} chart on {1} with" xml:space="preserve">
+    <value>{0} chart sur {1} avec</value>
   </data>
   <data name="{0} chart passed on Phoenix." xml:space="preserve">
     <value>{0} chart passé sur Phoenix.</value>
@@ -21704,6 +23075,9 @@
   <data name="{0} chart where nobody here has a better score" xml:space="preserve">
     <value>{0} chart où personne ici n'a fait mieux</value>
   </data>
+  <data name="{0} chart with" xml:space="preserve">
+    <value>{0} chart avec</value>
+  </data>
   <data name="{0} chart, 1st on {1}" xml:space="preserve">
     <value>{0} chart, {1} fois 1er</value>
   </data>
@@ -21718,6 +23092,9 @@
   </data>
   <data name="{0} charts at S24 and up, by any means necessary." xml:space="preserve">
     <value>{0} charts en S24 et plus, par tous les moyens.</value>
+  </data>
+  <data name="{0} charts couldn’t be compared." xml:space="preserve">
+    <value>{0} charts n’ont pas pu être comparés.</value>
   </data>
   <data name="{0} Charts From Minimums" xml:space="preserve">
     <value>{0} charts réservées aux minimums</value>
@@ -21737,8 +23114,17 @@
   <data name="{0} charts in that set are not in this book, so they were left out." xml:space="preserve">
     <value>{0} charts de ce set ne sont pas dans ce livre, ils ont donc été laissés de côté.</value>
   </data>
+  <data name="{0} charts in the chart list" xml:space="preserve">
+    <value>{0} charts dans la liste des charts</value>
+  </data>
   <data name="{0} charts match the community tier" xml:space="preserve">
     <value>{0} charts correspondent au niveau de la communauté</value>
+  </data>
+  <data name="{0} charts of {1} song." xml:space="preserve">
+    <value>{0} charts de {1} chanson.</value>
+  </data>
+  <data name="{0} charts of {1} songs." xml:space="preserve">
+    <value>{0} charts de {1} chansons.</value>
   </data>
   <data name="{0} charts on Rise" xml:space="preserve">
     <value>{0} charts sur Rise</value>
@@ -21751,6 +23137,12 @@
   </data>
   <data name="{0} charts on Rise, more than on Phoenix and Phoenix 2 together." xml:space="preserve">
     <value>{0} charts sur Rise, plus que sur Phoenix et Phoenix 2 réunis.</value>
+  </data>
+  <data name="{0} charts on {1} with" xml:space="preserve">
+    <value>{0} charts sur {1} avec</value>
+  </data>
+  <data name="{0} charts on {1}, with levels, step artists, BPM and each mix they were on." xml:space="preserve">
+    <value>{0} charts sur {1}, avec niveaux, step artists, BPM et tous leurs Mix.</value>
   </data>
   <data name="{0} charts passed" xml:space="preserve">
     <value>{0} charts passés</value>
@@ -21802,6 +23194,9 @@
   </data>
   <data name="{0} charts where nobody here has a better score" xml:space="preserve">
     <value>{0} charts où personne ici n'a fait mieux</value>
+  </data>
+  <data name="{0} charts with" xml:space="preserve">
+    <value>{0} charts avec</value>
   </data>
   <data name="{0} charts with feet and with hands. The feet won {1}." xml:space="preserve">
     <value>{0} charts joués au pied et à la main. Les pieds en gagnent {1}.</value>
@@ -22085,6 +23480,9 @@
   <data name="{0} from {1}" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
+  <data name="{0} From {1} on {2} ({3}) to {4} on {5} ({6})." xml:space="preserve">
+    <value>{0} De {1} sur {2} ({3}) à {4} sur {5} ({6}).</value>
+  </data>
   <data name="{0} gap" xml:space="preserve">
     <value>{0} de pause</value>
   </data>
@@ -22175,6 +23573,12 @@
   <data name="{0} has passed it" xml:space="preserve">
     <value>{0} l'a passé</value>
   </data>
+  <data name="{0} has {1} of its {2} charts." xml:space="preserve">
+    <value>{0} a {1} de ses {2} charts.</value>
+  </data>
+  <data name="{0} have no other song in the catalog." xml:space="preserve">
+    <value>{0} n’ont pas d’autre chanson au catalogue.</value>
+  </data>
   <data name="{0} have no peer score" xml:space="preserve">
     <value>{0} sans score d'un joueur de ton niveau</value>
   </data>
@@ -22246,6 +23650,9 @@
   </data>
   <data name="{0} in {1}" xml:space="preserve">
     <value>{0} à {1}</value>
+  </data>
+  <data name="{0} in {1} of 100 charts, where everybody together has them in {2}." xml:space="preserve">
+    <value>{0} dans {1} charts sur 100, contre {2} pour l’ensemble des step artists.</value>
   </data>
   <data name="{0} is #{1} of {2}" xml:space="preserve">
     <value>{0} est #{1} sur {2}</value>
@@ -22508,8 +23915,20 @@
   <data name="{0} Misses" xml:space="preserve">
     <value>{0} Misses</value>
   </data>
+  <data name="{0} mix" xml:space="preserve">
+    <value>{0} mix</value>
+  </data>
+  <data name="{0} mix since {1}" xml:space="preserve">
+    <value>{0} Mix depuis {1}</value>
+  </data>
   <data name="{0} mixes" xml:space="preserve">
     <value>{0} mix</value>
+  </data>
+  <data name="{0} mixes in order, with the songs each one brought, kept and dropped." xml:space="preserve">
+    <value>{0} Mix dans l’ordre, avec les chansons que chacun a apportées, gardées et retirées.</value>
+  </data>
+  <data name="{0} mixes since {1}" xml:space="preserve">
+    <value>{0} Mix depuis {1}</value>
   </data>
   <data name="{0} more" xml:space="preserve">
     <value>autres joueurs : {0}</value>
@@ -22634,6 +24053,9 @@
   <data name="{0} needs your PIUGame session" xml:space="preserve">
     <value>{0} a besoin de votre session PIUGame</value>
   </data>
+  <data name="{0} never seen before" xml:space="preserve">
+    <value>Inédits : {0}</value>
+  </data>
   <data name="{0} new" xml:space="preserve">
     <value>{0} nouveaux</value>
   </data>
@@ -22645,6 +24067,12 @@
   </data>
   <data name="{0} new passes" xml:space="preserve">
     <value>{0} nouveaux pass</value>
+  </data>
+  <data name="{0} new song." xml:space="preserve">
+    <value>{0} nouvelle chanson.</value>
+  </data>
+  <data name="{0} new songs." xml:space="preserve">
+    <value>{0} nouvelles chansons.</value>
   </data>
   <data name="{0} new · {1} upscored" xml:space="preserve">
     <value>{0} nouvelles · {1} améliorées</value>
@@ -22742,6 +24170,15 @@
   <data name="{0} of them" xml:space="preserve">
     <value>{0} d'entre eux</value>
   </data>
+  <data name="{0} of them came over from another mix." xml:space="preserve">
+    <value>Dont {0} déjà sur un autre Mix.</value>
+  </data>
+  <data name="{0} of them came over from {1}." xml:space="preserve">
+    <value>Dont {0} déjà sur {1}.</value>
+  </data>
+  <data name="{0} of them came with {1} in {2}." xml:space="preserve">
+    <value>{0} d’entre elles sont arrivées avec {1} en {2}.</value>
+  </data>
   <data name="{0} of them steps, the rest hold ticks" xml:space="preserve">
     <value>dont {0} pas, le reste en ticks de hold</value>
   </data>
@@ -22789,6 +24226,9 @@
   </data>
   <data name="{0} of {1}" xml:space="preserve">
     <value>{0} sur {1}</value>
+  </data>
+  <data name="{0} of {1} are on {2}." xml:space="preserve">
+    <value>{0} des {1} sont sur {2}.</value>
   </data>
   <data name="{0} of {1} charts" xml:space="preserve">
     <value>{0} sur {1} charts</value>
@@ -22846,6 +24286,9 @@
   </data>
   <data name="{0} of {1} in {2}" xml:space="preserve">
     <value>{0} sur {1} en {2}</value>
+  </data>
+  <data name="{0} of {1} is on {2}." xml:space="preserve">
+    <value>{0} des {1} est sur {2}.</value>
   </data>
   <data name="{0} of {1} left out: {2}" xml:space="preserve">
     <value>{0} sur {1} en moins : {2}</value>
@@ -22945,6 +24388,9 @@
   </data>
   <data name="{0} on board" xml:space="preserve">
     <value>{0} sur le tableau</value>
+  </data>
+  <data name="{0} on other mixes" xml:space="preserve">
+    <value>{0} sur d’autres Mix</value>
   </data>
   <data name="{0} on Phoenix" xml:space="preserve">
     <value>{0} sur Phoenix</value>
@@ -23254,6 +24700,9 @@
   </data>
   <data name="{0} players in the United States haven’t picked a state. Their lights are part of the country’s, and of its ranking." xml:space="preserve">
     <value>{0} joueurs aux États-Unis n'ont pas choisi d'État. Leurs lumières comptent parmi celles du pays, et dans son classement.</value>
+  </data>
+  <data name="{0} players keep their {1} here." xml:space="preserve">
+    <value>{0} joueurs y gardent leur {1}.</value>
   </data>
   <data name="{0} players left their mark on the chart boards." xml:space="preserve">
     <value>{0} joueurs ont laissé leur marque sur les leaderboards de charts.</value>
@@ -23582,23 +25031,98 @@
   <data name="{0} song" xml:space="preserve">
     <value>{0} chanson</value>
   </data>
+  <data name="{0} song artist" xml:space="preserve">
+    <value>{0} artiste</value>
+  </data>
+  <data name="{0} song artist called" xml:space="preserve">
+    <value>{0} artiste nommé</value>
+  </data>
+  <data name="{0} song artist on {1} called" xml:space="preserve">
+    <value>{0} artiste sur {1} nommé</value>
+  </data>
+  <data name="{0} song artists" xml:space="preserve">
+    <value>{0} artistes</value>
+  </data>
+  <data name="{0} song artists called" xml:space="preserve">
+    <value>{0} artistes nommés</value>
+  </data>
+  <data name="{0} song artists on {1} called" xml:space="preserve">
+    <value>{0} artistes sur {1} nommés</value>
+  </data>
+  <data name="{0} song artists on {1}, with their songs and every mix they were on." xml:space="preserve">
+    <value>{0} artistes sur {1}, avec leurs chansons et tous les Mix où on les trouve.</value>
+  </data>
+  <data name="{0} song list" xml:space="preserve">
+    <value>{0} : liste des chansons</value>
+  </data>
+  <data name="{0} song list, and what changed" xml:space="preserve">
+    <value>{0} : liste des chansons et changements</value>
+  </data>
+  <data name="{0} song on {1} with" xml:space="preserve">
+    <value>{0} chanson sur {1} avec</value>
+  </data>
+  <data name="{0} song was new." xml:space="preserve">
+    <value>{0} nouvelle chanson.</value>
+  </data>
+  <data name="{0} song with" xml:space="preserve">
+    <value>{0} chanson avec</value>
+  </data>
+  <data name="{0} song, {1} chart" xml:space="preserve">
+    <value>{0} chanson, {1} chart</value>
+  </data>
+  <data name="{0} song, {1} charts" xml:space="preserve">
+    <value>{0} chanson, {1} charts</value>
+  </data>
   <data name="{0} songs" xml:space="preserve">
     <value>{0} chansons</value>
+  </data>
+  <data name="{0} songs and {1} charts, since {2}." xml:space="preserve">
+    <value>{0} chansons et {1} charts, depuis le {2}.</value>
+  </data>
+  <data name="{0} songs and {1} charts, since {2}. It brought no new song, and what was uprated, downrated, added and taken out since {3}." xml:space="preserve">
+    <value>{0} chansons et {1} charts, depuis le {2}. Aucune nouvelle chanson, et tout ce qui est monté, descendu, arrivé ou parti depuis {3}.</value>
+  </data>
+  <data name="{0} songs and {1} charts, since {2}. {3} songs were new, and what was uprated, downrated, added and taken out since {4}." xml:space="preserve">
+    <value>{0} chansons et {1} charts, depuis le {2}. {3} nouvelles chansons, et tout ce qui est monté, descendu, arrivé ou parti depuis {4}.</value>
+  </data>
+  <data name="{0} songs are called {1}: {2}." xml:space="preserve">
+    <value>{0} chansons s’appellent {1} : {2}.</value>
   </data>
   <data name="{0} songs arrived, bringing {1} new charts." xml:space="preserve">
     <value>{0} chansons sont arrivées, avec {1} nouveaux charts.</value>
   </data>
+  <data name="{0} songs by {1}" xml:space="preserve">
+    <value>{0} chansons de {1}</value>
+  </data>
   <data name="{0} songs by {1} artists, from level {2} to {3}." xml:space="preserve">
     <value>{0} chansons de {1} artistes, du niveau {2} au niveau {3}.</value>
   </data>
+  <data name="{0} songs have this name." xml:space="preserve">
+    <value>{0} chansons portent ce nom.</value>
+  </data>
   <data name="{0} songs left the catalog, taking {1} charts with them. Your scores on them stay on your profile." xml:space="preserve">
     <value>{0} chansons ont quitté le catalogue, emportant {1} charts. Vos scores restent sur votre profil.</value>
+  </data>
+  <data name="{0} songs on {1} with" xml:space="preserve">
+    <value>{0} chansons sur {1} avec</value>
+  </data>
+  <data name="{0} songs on {1}, with levels, step artists, BPM and each mix they were on." xml:space="preserve">
+    <value>{0} chansons sur {1}, avec niveaux, step artists, BPM et tous leurs Mix.</value>
   </data>
   <data name="{0} songs together, {1} night." xml:space="preserve">
     <value>{0} chansons ensemble, en {1} seul soir.</value>
   </data>
   <data name="{0} songs together, {1} nights." xml:space="preserve">
     <value>{0} chansons ensemble, en {1} soirs.</value>
+  </data>
+  <data name="{0} songs were new." xml:space="preserve">
+    <value>{0} nouvelles chansons.</value>
+  </data>
+  <data name="{0} songs with" xml:space="preserve">
+    <value>{0} chansons avec</value>
+  </data>
+  <data name="{0} songs, {1} charts" xml:space="preserve">
+    <value>{0} chansons, {1} charts</value>
   </data>
   <data name="{0} Specialist" xml:space="preserve">
     <value>{0} Spécialiste</value>
@@ -23624,6 +25148,27 @@
   <data name="{0} step" xml:space="preserve">
     <value>{0} pas</value>
   </data>
+  <data name="{0} step artist" xml:space="preserve">
+    <value>{0} step artist</value>
+  </data>
+  <data name="{0} step artist called" xml:space="preserve">
+    <value>{0} step artist nommé</value>
+  </data>
+  <data name="{0} step artist on {1} called" xml:space="preserve">
+    <value>{0} step artist sur {1} nommé</value>
+  </data>
+  <data name="{0} step artists" xml:space="preserve">
+    <value>{0} step artists</value>
+  </data>
+  <data name="{0} step artists called" xml:space="preserve">
+    <value>{0} step artists nommés</value>
+  </data>
+  <data name="{0} step artists on {1} called" xml:space="preserve">
+    <value>{0} step artists sur {1} nommés</value>
+  </data>
+  <data name="{0} step artists on {1}, with the charts they made and their levels." xml:space="preserve">
+    <value>{0} step artists sur {1}, avec leurs charts et leurs niveaux.</value>
+  </data>
   <data name="{0} steps" xml:space="preserve">
     <value>{0} pas</value>
   </data>
@@ -23641,6 +25186,9 @@
   </data>
   <data name="{0} that day" xml:space="preserve">
     <value>{0} ce jour-là</value>
+  </data>
+  <data name="{0} The hardest is {1}." xml:space="preserve">
+    <value>{0} Le plus dur : {1}.</value>
   </data>
   <data name="{0} things to fix" xml:space="preserve">
     <value>{0} points à corriger</value>
@@ -23704,6 +25252,9 @@
   </data>
   <data name="{0} to next level" xml:space="preserve">
     <value>{0} avant le niveau suivant</value>
+  </data>
+  <data name="{0} to now" xml:space="preserve">
+    <value>depuis {0}</value>
   </data>
   <data name="{0} to PG" xml:space="preserve">
     <value>{0} avant le PG</value>
@@ -23882,6 +25433,9 @@
   <data name="{0} with judgments" xml:space="preserve">
     <value>{0} avec jugements</value>
   </data>
+  <data name="{0} with others" xml:space="preserve">
+    <value>{0} avec d’autres</value>
+  </data>
   <data name="{0} without" xml:space="preserve">
     <value>{0} sans</value>
   </data>
@@ -23912,6 +25466,9 @@
   <data name="{0} {1}." xml:space="preserve">
     <value>{0} {1}.</value>
   </data>
+  <data name="{0} {1}: {2} songs, {3} charts" xml:space="preserve">
+    <value>{0} {1} : {2} chansons, {3} charts</value>
+  </data>
   <data name="{0} · 0×, then a straight climb" xml:space="preserve">
     <value>{0} · 0×, puis une montée en droite ligne</value>
   </data>
@@ -23935,6 +25492,9 @@
   </data>
   <data name="{0} → {1}" xml:space="preserve">
     <value>{0} → {1}</value>
+  </data>
+  <data name="{0} → {1} notes" xml:space="preserve">
+    <value>{0} → {1} notes</value>
   </data>
   <data name="{0} → {1}, first passed on {2}" xml:space="preserve">
     <value>{0} → {1}, premier pass le {2}</value>
@@ -24023,6 +25583,9 @@
   <data name="{0}, broken" xml:space="preserve">
     <value>{0}, cassé</value>
   </data>
+  <data name="{0}, broken, on {1}" xml:space="preserve">
+    <value>{0}, cassé, sur {1}</value>
+  </data>
   <data name="{0}, by {1}" xml:space="preserve">
     <value>{0}, {1} de mieux</value>
   </data>
@@ -24074,6 +25637,9 @@
   <data name="{0}, its states. The arrow keys go from one to the next" xml:space="preserve">
     <value>{0} et ses États. Les flèches passent de l'un à l'autre</value>
   </data>
+  <data name="{0}, last on {1}" xml:space="preserve">
+    <value>{0}, dernier Mix : {1}</value>
+  </data>
   <data name="{0}, made smaller from {1}" xml:space="preserve">
     <value>Réduite de {1} à {0}</value>
   </data>
@@ -24098,11 +25664,20 @@
   <data name="{0}, play session." xml:space="preserve">
     <value>{0}, session de jeu.</value>
   </data>
+  <data name="{0}, release" xml:space="preserve">
+    <value>{0}, sortie</value>
+  </data>
   <data name="{0}, session by session since {1}" xml:space="preserve">
     <value>{0}, session par session depuis le {1}</value>
   </data>
   <data name="{0}, since {1}" xml:space="preserve">
     <value>{0}, depuis {1}</value>
+  </data>
+  <data name="{0}, step artist: {1} charts" xml:space="preserve">
+    <value>{0}, step artist : {1} charts</value>
+  </data>
+  <data name="{0}, steps by {1}. {2}" xml:space="preserve">
+    <value>{0}, steps de {1}. {2}</value>
   </data>
   <data name="{0}, still open" xml:space="preserve">
     <value>{0}, encore à passer</value>
@@ -24118,6 +25693,9 @@
   </data>
   <data name="{0}, try {1}" xml:space="preserve">
     <value>{0}, {1}e essai</value>
+  </data>
+  <data name="{0}, two songs" xml:space="preserve">
+    <value>{0}, deux chansons</value>
   </data>
   <data name="{0}, up to {1} MB" xml:space="preserve">
     <value>{0}, jusqu'à {1} Mo</value>
@@ -24160,6 +25738,9 @@
   </data>
   <data name="{0}, {1} to {2}, {3} plays." xml:space="preserve">
     <value>Le {0}, de {1} à {2}, {3} parties.</value>
+  </data>
+  <data name="{0}, {1} · {2}" xml:space="preserve">
+    <value>{0}, {1} · {2}</value>
   </data>
   <data name="{0}, {1}% of it at {2}" xml:space="preserve">
     <value>{0}, {1} % à {2}</value>
@@ -24269,6 +25850,12 @@
   <data name="{0}: {1} Bads, not one Miss." xml:space="preserve">
     <value>{0} : {1} Bads, pas un seul Miss.</value>
   </data>
+  <data name="{0}: {1} chart" xml:space="preserve">
+    <value>{0} : {1} chart</value>
+  </data>
+  <data name="{0}: {1} charts" xml:space="preserve">
+    <value>{0} : {1} charts</value>
+  </data>
   <data name="{0}: {1} fails, {2} pass." xml:space="preserve">
     <value>{0} : {1} breaks, {2} pass.</value>
   </data>
@@ -24302,11 +25889,17 @@
   <data name="{0}: {1} plays, best {2}." xml:space="preserve">
     <value>{0} : {1} parties, record {2}.</value>
   </data>
+  <data name="{0}: {1} songs and every chart" xml:space="preserve">
+    <value>{0} : {1} chansons et tous les charts</value>
+  </data>
   <data name="{0}: {1} then, {2} now." xml:space="preserve">
     <value>{0} : {1} avant, {2} après.</value>
   </data>
   <data name="{0}: {1}." xml:space="preserve">
     <value>{0} : {1}.</value>
+  </data>
+  <data name="{0}: {1}. Open the song" xml:space="preserve">
+    <value>{0} : {1}. Ouvrir la chanson</value>
   </data>
   <data name="{0}: {1}. You: {2}." xml:space="preserve">
     <value>{0} : {1}. Vous : {2}.</value>
@@ -24355,6 +25948,9 @@
   </data>
   <data name="{0}w" xml:space="preserve">
     <value>{0} sem</value>
+  </data>
+  <data name="{0}{1} to {0}{2}" xml:space="preserve">
+    <value>{0}{1} à {0}{2}</value>
   </data>
   <data name="{0} left" xml:space="preserve">
     <value>encore {0}</value>
@@ -24413,10 +26009,16 @@
   <data name="≈ the closest value on each other level:" xml:space="preserve">
     <value>≈ la valeur la plus proche sur chaque autre niveau :</value>
   </data>
+  <data name="▲ from {0}" xml:space="preserve">
+    <value>▲ depuis {0}</value>
+  </data>
   <data name="▲ Harder" xml:space="preserve">
     <value>▲ Plus dur</value>
   </data>
   <data name="▼ Easier" xml:space="preserve">
     <value>▼ Plus facile</value>
+  </data>
+  <data name="▼ from {0}" xml:space="preserve">
+    <value>▼ depuis {0}</value>
   </data>
 </root>

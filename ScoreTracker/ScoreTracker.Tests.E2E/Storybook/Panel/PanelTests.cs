@@ -202,7 +202,12 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
         await Page.RunAndWaitForRequestAsync(() => Box.HoverAsync(), "**/Search/Destinations/phoenix-2/en-US/*");
         Assert.Equal(2, asked.Count(request => request.Url.Contains("/Search/")));
+        await Box.ClickAsync();
+        await Box.FillAsync(" ");
+        await FramesAsync(5);
+        Assert.Equal(2, asked.Count(request => request.Url.Contains("/Search/")));
         var people = await Page.RunAndWaitForRequestAsync(() => TypeAsync("twis"), "**/Search/People/phoenix-2");
+        Assert.Equal("/Search/Elsewhere/phoenix-2", new Uri(Assert.Single(asked, request => request.Url.Contains("/Search/Elsewhere/")).Url).PathAndQuery);
 
         Assert.Equal(("POST", "name=twis"), (people.Method, people.PostData));
         Assert.DoesNotContain(asked, request => request.Url.Contains("twis"));
@@ -221,7 +226,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.Equal(["PUMBILITY"], await WordsOf(Marked));
         await Expect(Marked.Locator("[data-part=line]")).ToHaveTextAsync("What to play next to raise your PUMBILITY");
         await Expect(Marked.Locator("kbd")).ToBeVisibleAsync();
-        Assert.Equal(["PUMBILITY Calculator", "PUMBILITY Breakdown", "PUMBILITY tier list"],
+        Assert.Equal(["PUMBILITY Calculator", "PUMBILITY Breakdown"],
             await WordsOf(Page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "Pages" })));
         Assert.Equal(["pumbility-calculator", "pumbility", "pumbility-pumbility-breakdown"],
             await Lit.EvaluateAllAsync<string[]>("all => all.map(entry => entry.dataset.entry)"));
@@ -283,6 +288,21 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Marked.Locator(".sh-ball").Nth(1).ClickAsync();
 
         await ExpectAddressAsync("/Charts/phoenix-2/gargoyle/d20");
+    }
+
+    [Theory]
+    [InlineData("gargoyle", false, "/Songs/gargoyle")]
+    [InlineData("gargoyle s22", false, "/Charts/phoenix-2/gargoyle/s22")]
+    [InlineData("gargoyle s22", true, "/Songs/gargoyle")]
+    [Trait("Verifies", "SEARCH-026")]
+    public async Task ASongOpensItsPageAndEnterOnALevelThatWasTypedOpensThatChart(string typed, bool byItsName, string address)
+    {
+        await OpenAsync();
+        await TypeAsync(typed);
+        if (byItsName) await Marked.Locator("[data-part=name]").ClickAsync();
+        else await Page.Keyboard.PressAsync("Enter");
+
+        await ExpectAddressAsync(address);
     }
 
     [Fact]
@@ -379,7 +399,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
             "rows => rows.map(row => `${row.getAttribute('aria-posinset')} of ${row.getAttribute('aria-setsize')}`)"));
         await Expect(Marked).ToHaveIdAsync((await Box.GetAttributeAsync("aria-activedescendant"))!);
         await Page.Keyboard.PressAsync("Enter");
-        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+        await ExpectAddressAsync("/Songs/twist-of-fate-feat-ruriling");
 
         await Page.CloseAsync();
         letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(engine);
@@ -388,7 +408,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         letThemCome();
         await Expect(Rows).ToHaveCountAsync(2);
         await Page.Mouse.UpAsync();
-        await ExpectAddressAsync("/Charts/phoenix-2/twist-of-fate-feat-ruriling/s19");
+        await ExpectAddressAsync("/Songs/twist-of-fate-feat-ruriling");
     }
 
     private async Task<Action> TypeWhilePlayersAreOnTheirWayAsync(Engine engine, params string[] players)
@@ -452,7 +472,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Panel).ToBeVisibleAsync();
 
         await TypeAsync("phoenix");
-        Assert.Equal(["Phoenix Score Calculator"], await WordsOf(Marked));
+        await Expect(Marked.Locator("[data-part=name]")).ToHaveTextAsync("Phoenix");
         await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(["Switch to Phoenix"], await WordsOf(Marked));
         await Page.Keyboard.PressAsync("Enter");
@@ -473,11 +493,11 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Marked).ToContainTextAsync("Doubles 22");
 
         await TypeAsync("gargoil");
-        await Expect(Panel.Locator("[data-panel=nothing]")).ToHaveTextAsync("Nothing is called “gargoil” on Phoenix 2. Closest:");
+        await Expect(Panel.Locator("[data-panel=nothing]")).ToHaveTextAsync("Nothing is called “gargoil”, on any mix Closest:");
         Assert.Equal(["Gargoyle", "Gargoyle - FULL SONG -"], await WordsOf(Rows));
 
         await TypeAsync("zzqqxx");
-        await Expect(Panel.Locator("[data-panel=nothing]")).ToHaveTextAsync("Nothing is called “zzqqxx” on Phoenix 2.");
+        await Expect(Panel.Locator("[data-panel=nothing]")).ToHaveTextAsync("Nothing is called “zzqqxx”, on any mix");
         Assert.Equal(["Import Scores", "PUMBILITY", "Tier Lists", "Weekly Charts"], await WordsOf(Rows));
         Assert.Equal(["Import Scores"], await WordsOf(Marked));
     }
@@ -623,7 +643,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.Equal(["Gargoyle - FULL SONG -"], await WordsOf(Marked));
         await Rows.Nth(1).ClickAsync(new LocatorClickOptions { Position = new Position { X = 4, Y = 4 } });
 
-        await ExpectAddressAsync("/Charts/phoenix-2/gargoyle-full-song/s21");
+        await ExpectAddressAsync("/Songs/gargoyle-full-song");
     }
 
     [Fact]
@@ -662,7 +682,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("Shift+Tab");
         await Page.Keyboard.PressAsync("Enter");
 
-        await ExpectAddressAsync("/Charts/phoenix-2/gargoyle-full-song/s21");
+        await ExpectAddressAsync("/Songs/gargoyle-full-song");
     }
 
     [Fact]
