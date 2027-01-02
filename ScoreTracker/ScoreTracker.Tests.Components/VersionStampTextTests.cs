@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services;
@@ -35,6 +36,32 @@ public sealed class VersionStampTextTests
 
         Assert.Null(VersionStampText.Patch(stamp));
         Assert.Equal("Sep 3, 2000", VersionStampText.Short(stamp));
+    }
+
+    [Theory]
+    [InlineData("en-US", "Apr 2, 2004")]
+    [InlineData("en-ZW", "Apr 2, 2004")]
+    [InlineData("es-ES", "2 abr 2004")]
+    [InlineData("es-MX", "2 abr 2004")]
+    [InlineData("fr-FR", "2 avr. 2004")]
+    [InlineData("it-IT", "2 apr 2004")]
+    [InlineData("ja-JP", "2004年4月2日")]
+    [InlineData("ko-KR", "2004년 4월 2일")]
+    [InlineData("pt-BR", "2 de abr. de 2004")]
+    [Trait("Verifies", "LANG-010")]
+    public void ADayStandsTheWayItsLanguageWritesIt(string culture, string day)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            Assert.Equal(day, VersionStampText.Day(new DateOnly(2004, 4, 2)));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]
