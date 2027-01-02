@@ -119,6 +119,7 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
     {
         await using var database = await _factory.CreateDbContextAsync();
         return (await database.Set<ChartSkillMetricEntity>()
+                .AsNoTracking()
                 .Where(e => e.Source == source)
                 .ToArrayAsync())
             .GroupBy(e => e.ChartId)
