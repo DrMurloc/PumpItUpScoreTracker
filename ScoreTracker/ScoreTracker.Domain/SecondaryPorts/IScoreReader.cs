@@ -90,6 +90,9 @@ public interface IScoreReader
     Task<IReadOnlyList<LegacyScoreTotals>> GetEveryonesLegacyTotals(MixEnum mix,
         CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<ChartScoreAggregate>> GetLegacyPlayerCounts(MixEnum mix,
+        CancellationToken cancellationToken = default);
+
     Task<IEnumerable<UserLegacyScore>> GetPlayerLegacyScores(MixEnum mix, IEnumerable<Guid> userIds,
         IEnumerable<Guid> chartIds, CancellationToken cancellationToken = default);
 

@@ -52,7 +52,8 @@ internal sealed class GetChartListHandler(ListFinder finder, ChartFactReader fac
         {
             var community = await facts.GetCommunity(onMix.Key, cancellationToken);
             var counts = !withCounts ? new Dictionary<Guid, ChartScoreAggregate>()
-                : isAFile || onMix.Key.UsesLegacyScoring() ? await facts.GetEveryScoreCount(onMix.Key, cancellationToken)
+                : isAFile ? await facts.GetEveryScoreCount(onMix.Key, cancellationToken)
+                : onMix.Key.UsesLegacyScoring() ? await facts.GetEveryPlayerCount(onMix.Key, cancellationToken)
                 : await facts.CountScores(onMix.Key, onMix.Select(chart => chart.Chart.Id).ToArray(), cancellationToken);
             foreach (var chart in onMix)
                 results[chart] = ChartResults.Of(chart.Chart, steps(chart.Chart.Id), community, bests.Of(chart.Chart),

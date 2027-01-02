@@ -78,7 +78,7 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
     private async Task<Func<PqlChart, double?>> Players(IEnumerable<MixEnum> mixes, CancellationToken cancellationToken)
     {
         var counts = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, ChartScoreAggregate>>();
-        foreach (var mix in mixes) counts[mix] = await facts.GetEveryScoreCount(mix, cancellationToken);
+        foreach (var mix in mixes) counts[mix] = await facts.GetEveryPlayerCount(mix, cancellationToken);
         return chart => counts[chart.Chart.Mix].GetValueOrDefault(chart.Chart.Id)?.Count ?? 0;
     }
 

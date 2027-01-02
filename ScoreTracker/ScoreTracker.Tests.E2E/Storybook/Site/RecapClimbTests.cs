@@ -110,10 +110,7 @@ public sealed class RecapClimbTests(StorybookFixture storybook) : RecapTest(stor
         await Expect(Sheet).ToHaveCountAsync(0);
         await ExpectOpenAsync(5);
 
-        Line.Hold();
         await PressTheThingAsync(7);
-        await ExpectOpenAsync(7);
-        Line.LetGo();
         await Expect(SheetCalled(await NameOfAsync(7))).ToBeVisibleAsync();
         await Page.ReloadAsync();
         await Expect(Sheet).ToBeVisibleAsync();
@@ -129,6 +126,30 @@ public sealed class RecapClimbTests(StorybookFixture storybook) : RecapTest(stor
 
         await Page.Locator(".set .sc").ClickAsync();
         await ExpectOpenAsync(Things / 2);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-018")]
+    [Trait("Verifies", "Y26-021")]
+    [InlineData(Engine.Chrome)]
+    public async Task APageThatComesOnceTheReaderHasClimbedOnStillLeadsToItsOwnThingAfterAReload(Engine engine)
+    {
+        await OpenRecapAsync(engine);
+        await GoToAsync(TheSet);
+        await PressAsync("PageDown", 5);
+        Line.Hold();
+        await PressTheThingAsync(7);
+        await ExpectOpenAsync(7);
+        await GoToTheEndAsync();
+        await ExpectOpenAsync(Things - 1);
+        Line.LetGo();
+        await Expect(SheetCalled(await NameOfAsync(7))).ToBeVisibleAsync();
+
+        await Page.ReloadAsync();
+        await Expect(Sheet).ToBeVisibleAsync();
+        await Sheet.Locator(".x").ClickAsync();
+        await ExpectSlideAsync(TheSet);
+        await ExpectOpenAsync(7);
     }
 
     [Theory]

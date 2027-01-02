@@ -35,6 +35,16 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
+    private async Task HasALetterAsync(Guid player, Guid chart, MixEnum mix, bool isBroken, int? score)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        database.Add(new BestAttemptEntity
+        {
+            Id = Guid.NewGuid(), UserId = player, ChartId = chart, MixId = MixIds.For(mix), LetterGrade = nameof(XXLetterGrade.A), IsBroken = isBroken, Score = score, RecordedDate = RecordedAt
+        });
+        await database.SaveChangesAsync();
+    }
+
     private EFPhoenixRecordsRepository BuildRepository() =>
         new(_fixture.DbContextFactory,
             new MemoryCache(new MemoryCacheOptions()),
@@ -370,6 +380,23 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
             asked.OrderByDescending(a => a.Count));
         Assert.Equal((await scores.GetChartScoreAggregates(MixEnum.Phoenix)).Where(a => a.ChartId != notAsked)
             .OrderBy(a => a.ChartId), asked.OrderBy(a => a.ChartId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-006")]
+    [Trait("Verifies", "ARTIST-006")]
+    public async Task OnAMixWithLettersWhoeverHasOneOnAChartCountsPassedOrNotWithAScoreOrWithout()
+    {
+        var (chart, other) = (await _seed.SeedChartAsync(), await _seed.SeedChartAsync());
+        var (one, two) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        await HasALetterAsync(one, chart, MixEnum.XX, isBroken: false, 1_200_000);
+        await HasALetterAsync(two, chart, MixEnum.XX, isBroken: true, null);
+        await HasALetterAsync(two, other, MixEnum.XX, isBroken: false, null);
+        await HasALetterAsync(one, other, MixEnum.Prime2, isBroken: false, null);
+
+        var players = await ((IScoreReader)BuildRepository()).GetLegacyPlayerCounts(MixEnum.XX);
+
+        Assert.Equal([(chart, 2), (other, 1)], players.OrderByDescending(each => each.Count).Select(each => (each.ChartId, each.Count)));
     }
 
     [Fact]

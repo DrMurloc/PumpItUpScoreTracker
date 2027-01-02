@@ -122,6 +122,18 @@ internal sealed class ChartFactReader
         }))!;
     }
 
+    public async Task<IReadOnlyDictionary<Guid, ChartScoreAggregate>> GetEveryPlayerCount(MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        if (!mix.UsesLegacyScoring()) return await GetEveryScoreCount(mix, cancellationToken);
+        return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "PlayersWithALetter"), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = UntilNextRecount();
+
+            return (await _scores.GetLegacyPlayerCounts(mix, cancellationToken)).ToDictionary(a => a.ChartId);
+        }))!;
+    }
+
     public async Task<IReadOnlyDictionary<Guid, ChartScoreAggregate>> CountScores(MixEnum mix,
         IReadOnlyCollection<Guid> chartIds, CancellationToken cancellationToken)
     {
