@@ -25036,7 +25036,7 @@
     <value>{0} mrgl maglrgl</value>
   </data>
   <data name="{0} song artist called" xml:space="preserve">
-    <value>{0} mrgl maglrgl mrglgrorp</value>
+    <value>{0} mrglgrorp</value>
   </data>
   <data name="{0} song artist on {1} called" xml:space="preserve">
     <value>{0} mrgl maglrgl ap {1} mrglgrorp</value>
@@ -25045,7 +25045,7 @@
     <value>{0} mrgl mrarglmagl</value>
   </data>
   <data name="{0} song artists called" xml:space="preserve">
-    <value>{0} mrgl mrarglmagl mrglgrorp</value>
+    <value>{0} mrglgrorp</value>
   </data>
   <data name="{0} song artists on {1} called" xml:space="preserve">
     <value>{0} mrgl mrarglmagl ap {1} mrglgrorp</value>
@@ -25153,7 +25153,7 @@
     <value>{0} glorgmagl maglrgl</value>
   </data>
   <data name="{0} step artist called" xml:space="preserve">
-    <value>{0} glorgmagl maglrgl mrglgrorp</value>
+    <value>{0} mrglgrorp</value>
   </data>
   <data name="{0} step artist on {1} called" xml:space="preserve">
     <value>{0} glorgmagl maglrgl ap {1} mrglgrorp</value>
@@ -25162,7 +25162,7 @@
     <value>{0} glorgmagl mrarglmagl</value>
   </data>
   <data name="{0} step artists called" xml:space="preserve">
-    <value>{0} glorgmagl mrarglmagl mrglgrorp</value>
+    <value>{0} mrglgrorp</value>
   </data>
   <data name="{0} step artists on {1} called" xml:space="preserve">
     <value>{0} glorgmagl mrarglmagl ap {1} mrglgrorp</value>

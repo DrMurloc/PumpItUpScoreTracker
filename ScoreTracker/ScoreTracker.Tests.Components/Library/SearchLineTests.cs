@@ -30,14 +30,17 @@ public sealed class SearchLineTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData("Fiesta 2", 1)]
-    [InlineData("Fiesta EX", 2)]
-    public void ANameOfMoreThanEightLettersHasASentenceWithoutItForAPhone(string where, int sentences)
+    [Trait("Verifies", "MIXKIT-011")]
+    [InlineData(ListOf.Charts, "Fiesta 2", "7 charts on Fiesta 2 with")]
+    [InlineData(ListOf.Charts, "Fiesta EX", "7 charts on Fiesta EX with", "7 charts with")]
+    [InlineData(ListOf.SongArtists, "NX2", "7 song artists on NX2 called", "7 song artists called")]
+    [InlineData(ListOf.StepArtists, "NX2", "7 step artists on NX2 called", "7 step artists called")]
+    [InlineData(ListOf.StepArtists, null, "7 step artists called")]
+    public void WhereTheFieldNeedsTheRoomThereIsASentenceWithoutTheMixForAPhone(ListOf of, string? where, params string[] sentences)
     {
-        var line = RenderComponent<SearchLine>(p => p.Add(s => s.Count, 7).Add(s => s.Where, where));
+        var line = RenderComponent<SearchLine>(p => p.Add(s => s.Of, of).Add(s => s.Count, 7).Add(s => s.Where, where));
 
-        Assert.Equal(sentences, line.FindAll(".count").Count);
-        Assert.Equal(sentences == 2 ? "7 charts with" : $"7 charts on {where} with", line.FindAll(".count")[^1].TextContent);
+        Assert.Equal(sentences, line.FindAll(".count").Select(count => count.TextContent));
     }
 
     [Fact]

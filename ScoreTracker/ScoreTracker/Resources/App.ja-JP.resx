@@ -5464,7 +5464,7 @@
     <value>降格</value>
   </data>
   <data name="Downrated from {0}" xml:space="preserve">
-    <value>{0}か⁠ら⁠降⁠格</value>
+    <value>{0}から降格</value>
   </data>
   <data name="Downtime" xml:space="preserve">
     <value>休憩</value>
@@ -20046,7 +20046,7 @@
     <value>昇格</value>
   </data>
   <data name="Uprated from {0}" xml:space="preserve">
-    <value>{0}か⁠ら⁠昇⁠格</value>
+    <value>{0}から昇格</value>
   </data>
   <data name="Uprated on this mix" xml:space="preserve">
     <value>このバージョンで昇格</value>
@@ -25035,7 +25035,7 @@
     <value>アーティスト{0}組</value>
   </data>
   <data name="{0} song artist called" xml:space="preserve">
-    <value>アーティスト{0}組 名前：</value>
+    <value>{0}組 名前：</value>
   </data>
   <data name="{0} song artist on {1} called" xml:space="preserve">
     <value>{1}のアーティスト{0}組 名前：</value>
@@ -25044,7 +25044,7 @@
     <value>アーティスト{0}組</value>
   </data>
   <data name="{0} song artists called" xml:space="preserve">
-    <value>アーティスト{0}組 名前：</value>
+    <value>{0}組 名前：</value>
   </data>
   <data name="{0} song artists on {1} called" xml:space="preserve">
     <value>{1}のアーティスト{0}組 名前：</value>

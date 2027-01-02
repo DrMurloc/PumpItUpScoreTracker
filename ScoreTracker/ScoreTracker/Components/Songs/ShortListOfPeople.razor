@@ -17,8 +17,8 @@
 
     private string HowMany(int made) => (AreCountedInSongs, made) switch
     {
-        (true, 1) => L["{0} song"],
-        (true, _) => L["{0} songs"],
+        (true, 1) => L["Charts: {0} song"],
+        (true, _) => L["Charts: {0} songs"],
         (false, 1) => L["{0} chart"],
         _ => L["{0} charts"]
     };

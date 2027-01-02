@@ -47,7 +47,7 @@ public sealed class SongText(IStringLocalizer<App> L, KnownMixes known, SongPage
     public static string TitleOf(IReadOnlyList<SongInShort> songsOfOneName, IStringLocalizer<App> L)
     {
         var name = songsOfOneName[0].Song.Name;
-        return songsOfOneName.Count == 2 ? L["{0}, two songs", name] : L["{0}: {1}", name, L["{0} songs", songsOfOneName.Count]];
+        return songsOfOneName.Count == 2 ? L["{0}, two songs", name] : L["{0}: {1}", name, L["Charts: {0} songs", songsOfOneName.Count]];
     }
 
     public static string DescriptionOf(IReadOnlyList<SongInShort> songsOfOneName, IStringLocalizer<App> L)

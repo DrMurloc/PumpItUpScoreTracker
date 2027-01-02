@@ -114,7 +114,7 @@
     private IEnumerable<RenderFragment> Facts(MixPage page)
     {
         if (page.CameOutOn is { } day) yield return @<text>@VersionStampText.Day(day)</text>;
-        yield return InASentence.With(page.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(page.Songs));
+        yield return InASentence.With(page.Songs == 1 ? L["Charts: {0} song"] : L["Charts: {0} songs"], Bold(page.Songs));
         yield return @<a class="sp-name" href="@MixLinks.ToCharts(page.Mix, _inView)">@InASentence.With(page.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(page.Charts))</a>;
     }
 

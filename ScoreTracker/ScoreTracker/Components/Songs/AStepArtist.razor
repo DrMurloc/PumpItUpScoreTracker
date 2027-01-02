@@ -76,7 +76,7 @@
         yield return @<text>@L["Charts: Step artist"]</text>;
         yield return @<a class="sp-name" href="@_links.Everything()">@charts</a>;
         if (artist.WithOthers > 0) yield return InASentence.With(L["{0} with others"], Bold(artist.WithOthers));
-        yield return InASentence.With(artist.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(artist.Songs));
+        yield return InASentence.With(artist.Songs == 1 ? L["Charts: {0} song"] : L["Charts: {0} songs"], Bold(artist.Songs));
         yield return @<FromWhenToWhen From="artist.From" To="artist.To" />;
         if (artist.SameName is { Address: { } address } twin) yield return @<a class="sp-name" href="@address">@L["The name of a song artist too, {0} songs", twin.Made.ToString("N0")]</a>;
         else if (artist.OnlySongOfTheName is { } song) yield return @<a class="sp-name" href="@song.PagePath()">@InASentence.Bold(L["Also credited on {0}", song.Name], "", song.Name)</a>;

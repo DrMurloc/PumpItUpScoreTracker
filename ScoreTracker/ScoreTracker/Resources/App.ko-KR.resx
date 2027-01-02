@@ -25106,7 +25106,7 @@
     <value>스텝 아티스트 {0}명</value>
   </data>
   <data name="{0} step artist called" xml:space="preserve">
-    <value>스텝 아티스트 {0}명 검색:</value>
+    <value>{0}명 검색:</value>
   </data>
   <data name="{0} step artist on {1} called" xml:space="preserve">
     <value>{1} 스텝 아티스트 {0}명 검색:</value>
@@ -25115,7 +25115,7 @@
     <value>스텝 아티스트 {0}명</value>
   </data>
   <data name="{0} step artists called" xml:space="preserve">
-    <value>스텝 아티스트 {0}명 검색:</value>
+    <value>{0}명 검색:</value>
   </data>
   <data name="{0} step artists on {1} called" xml:space="preserve">
     <value>{1} 스텝 아티스트 {0}명 검색:</value>
