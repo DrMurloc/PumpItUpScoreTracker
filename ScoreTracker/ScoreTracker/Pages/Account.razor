@@ -8,6 +8,7 @@
 @using ScoreTracker.Web.Components.Account
 @using ScoreTracker.Web.Components.Account.Settings
 
+@if (!CurrentUser.IsLoggedIn) return;
 @if (_isNew)
 {
     <AccountPage Opens="_opens" HeldBy="_mergeInviteUserId"></AccountPage>

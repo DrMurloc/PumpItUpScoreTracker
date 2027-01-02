@@ -12,6 +12,7 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
     private const string BracketShare = PiuCenterMetrics.BadgeFractionPrefix + "bracket";
     private const decimal FirstReleaseTooLongForTheColumn = 100_000;
     private const decimal TimesShorter = 1_000;
+    private static readonly TimeSpan MetricsKept = TimeSpan.FromDays(14);
 
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
@@ -108,21 +109,21 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
 
     private static decimal Whole(ChartSkillMetricEntity row) => row is { MetricName: PiuCenterMetrics.DataVersion, Value: < 0 } ? -row.Value * TimesShorter : row.Value;
 
-    private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> GetAllMetrics(string source,
+    private Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> GetAllMetrics(string source,
         CancellationToken cancellationToken)
     {
-        return (await _cache.GetOrCreateAsync(CacheKey(source), async entry =>
-        {
-            entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
-            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            return (IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>)
-                (await database.Set<ChartSkillMetricEntity>()
-                    .Where(e => e.Source == source)
-                    .ToArrayAsync(cancellationToken))
-                .GroupBy(e => e.ChartId)
-                .ToDictionary(g => g.Key, g => (IReadOnlyList<ChartSkillMetric>)g
-                    .Select(e => new ChartSkillMetric(e.ChartId, e.MetricName, Whole(e), e.Grade))
-                    .ToArray());
-        }))!;
+        return _cache.Keep(CacheKey(source), MetricsKept, () => ReadAllMetrics(source), cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> ReadAllMetrics(string source)
+    {
+        await using var database = await _factory.CreateDbContextAsync();
+        return (await database.Set<ChartSkillMetricEntity>()
+                .Where(e => e.Source == source)
+                .ToArrayAsync())
+            .GroupBy(e => e.ChartId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<ChartSkillMetric>)g
+                .Select(e => new ChartSkillMetric(e.ChartId, e.MetricName, Whole(e), e.Grade))
+                .ToArray());
     }
 }

@@ -13,6 +13,8 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
 {
     internal sealed class EFTierListRepository : ITierListRepository
     {
+        private static readonly TimeSpan EntriesKept = TimeSpan.FromDays(1);
+
         private readonly IMemoryCache _cache;
         private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
         private readonly ITitleRepository _titles;
@@ -71,18 +73,20 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
         public async Task<IEnumerable<SongTierListEntry>> GetAllEntries(MixEnum mix, Name tierListName,
             CancellationToken cancellationToken)
         {
-            return await _cache.GetOrCreateAsync(TierListKey(mix, tierListName), async o =>
-            {
-                o.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(1);
-                await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-                var nameString = tierListName.ToString();
-                var mixId = MixIds.For(mix);
-                return (await database.Set<TierListEntryEntity>()
-                        .Where(e => e.TierListName == nameString && e.MixId == mixId)
-                        .ToArrayAsync(cancellationToken))
-                    .Select(e => new SongTierListEntry(e.TierListName, e.ChartId,
-                        Enum.Parse<TierListCategory>(e.Category), e.Order));
-            });
+            return await _cache.Keep(TierListKey(mix, tierListName), EntriesKept, () => ReadEntries(mix, tierListName), cancellationToken);
+        }
+
+        private async Task<IReadOnlyList<SongTierListEntry>> ReadEntries(MixEnum mix, Name tierListName)
+        {
+            await using var database = await _factory.CreateDbContextAsync();
+            var nameString = tierListName.ToString();
+            var mixId = MixIds.For(mix);
+            return (await database.Set<TierListEntryEntity>()
+                    .Where(e => e.TierListName == nameString && e.MixId == mixId)
+                    .ToArrayAsync())
+                .Select(e => new SongTierListEntry(e.TierListName, e.ChartId,
+                    Enum.Parse<TierListCategory>(e.Category), e.Order))
+                .ToArray();
         }
 
         public async Task SaveEntries(MixEnum mix, IEnumerable<SongTierListEntry> entries,

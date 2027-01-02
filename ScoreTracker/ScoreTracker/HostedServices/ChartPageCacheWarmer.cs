@@ -7,6 +7,8 @@ namespace ScoreTracker.Web.HostedServices
 {
     public sealed class ChartPageCacheWarmer : IHostedService
     {
+        private static readonly MixEnum[] Warmed = [MixEnum.Phoenix2, MixEnum.Phoenix];
+
         private readonly ILogger<ChartPageCacheWarmer> _logger;
         private readonly IServiceProvider _services;
 
@@ -29,12 +31,15 @@ namespace ScoreTracker.Web.HostedServices
                 using var scope = _services.CreateScope();
                 var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-                var chart = (await mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellationToken))
-                    .FirstOrDefault();
-                if (chart == null) return;
+                foreach (var mix in Warmed)
+                {
+                    var chart = (await mediator.Send(new GetChartsQuery(mix), cancellationToken)).FirstOrDefault();
+                    if (chart == null) continue;
 
-                await mediator.Send(new GetChartVerdictQuery(chart.Id, MixEnum.Phoenix), cancellationToken);
-                await mediator.Send(new GetChartStepAnalysisQuery(chart.Id), cancellationToken);
+                    await mediator.Send(new GetChartVerdictQuery(chart.Id, mix), cancellationToken);
+                    await mediator.Send(new GetChartStepAnalysisQuery(chart.Id), cancellationToken);
+                }
+
                 _logger.LogInformation("Chart page caches warmed.");
             }
             catch (Exception e)

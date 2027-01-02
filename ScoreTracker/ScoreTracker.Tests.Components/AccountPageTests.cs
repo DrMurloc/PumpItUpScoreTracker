@@ -7,6 +7,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Components.Theming;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts;
@@ -382,6 +383,21 @@ public sealed class AccountPageTests : AccountTestBase
 
         Assert.EndsWith("/Login", Nav.Uri);
         Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetToolsReadingMeQuery);
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.Live)]
+    [Trait("Verifies", "ACCOUNT-001")]
+    public void NobodysAccountIsAskedForOnTheWayToTheSignIn(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.AccountPage, state);
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
+        CurrentUser.SetupGet(c => c.User).Throws(new UserNotLoggedInException());
+
+        Assert.Empty(Open().Nodes);
+
+        Assert.EndsWith("/Login", Nav.Uri);
     }
 
     [Theory]
