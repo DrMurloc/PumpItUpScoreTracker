@@ -177,6 +177,7 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     public async Task TheSkillsOfACardTakeTheRowsThereIsRoomFor(int width, int height, int rows)
     {
         await OpenListAsync(Engine.Chrome);
+        await UntilItIsLiveAsync();
         await Page.SetViewportSizeAsync(width, height);
 
         var tops = await Cards.First.EvaluateAsync<int[]>("card => [...new Set([...card.querySelectorAll('.piu-skill')].filter(skill => { const at = skill.getBoundingClientRect(), box = skill.parentElement.getBoundingClientRect(); return at.bottom <= box.bottom + 1; }).map(skill => Math.round(skill.getBoundingClientRect().top)))]");
