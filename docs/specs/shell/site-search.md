@@ -156,8 +156,8 @@ page, a song, an artist or a step artist with something on the mix in view, a co
 song the mix in view doesn't have MUST NOT be the answer (see SEARCH-029). Players come later than the rest (see
 SEARCH-022), so a player MUST be the answer only when there is no other and no mix to switch to. The answer MUST NOT
 be listed again below, and a page that is the answer MUST show its one line. A section whose best match is inside a
-word MUST hold two rows at most and stand after the others. Every row but the players' MUST follow each keystroke at
-once.
+word MUST hold two rows at most and stand after the others. A section with nothing of the mix in view MUST stand after
+"Charts" even then. Every row but the players' MUST follow each keystroke at once.
 
 | Order | Heading | Rows at most | What it holds |
 |---|---|---|---|
@@ -201,7 +201,7 @@ halfway MUST find the whole one. In every language a page's English name MUST ma
 | 2 | the start of the name |
 | 3 | the start of a later word in it |
 | 4 | several words, each the start of a word in the name, in any order |
-| 5 | inside a word, three letters or more, or two in Japanese |
+| 5 | inside a word, three letters or more, or two in Japanese; four for an artist or a step artist |
 
 #### Scenario: typing the way people do
 - **GIVEN** a visitor is viewing Phoenix 2, with the page in the language the example names
@@ -266,15 +266,15 @@ or the lowest for a viewer without one (see SEARCH-019). On a mix with legacy sc
 
 ### Requirement: SEARCH-019 A song is one row, with its difficulties
 A song of the mix in view MUST be found by its name or its Korean name, in every language, and MUST be one row: its
-jacket, its name, and a difficulty ball for each of its charts, each ball a link to its chart. The Korean name MUST
-stand beside the name on a page in 한국어, and wherever Korean is typed. Songs on the same line of SEARCH-016 MUST be
-ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide; one
-that says "No {level}" (see SEARCH-020) has room for two below 390 pixels and from 960 to 1359. When a song has more
-charts than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's own level, and
-"+{n}" for the others, a co-op chart counting as one level away. The player's own level is their Singles or Doubles
-competitive level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest charts.
-When more than five songs match, and `/Songs` finds each of them for what was typed, "See all {n}" beside "Charts"
-MUST open `/Songs` searching for it (see SONGPAGE-001).
+jacket, its name, its artist where another song has the name, and a difficulty ball for each of its charts, each ball
+a link to its chart. The Korean name MUST stand beside the name on a page in 한국어, and wherever Korean is typed. Songs
+on the same line of SEARCH-016 MUST be ordered shortest name first, then by name. A row has room for four balls, or
+nine from 700 to 959 pixels wide; one that says "No {level}" (see SEARCH-020) has room for two below 390 pixels and
+from 960 to 1359. When a song has more charts than that, its row MUST hold one ball fewer, those nearest the level
+typed or else the player's own level, and "+{n}" for the others, a co-op chart counting as one level away. The
+player's own level is their Singles or Doubles competitive level on the mix (see RATING-008), as a whole number; a
+viewer without one MUST get the lowest charts. When more than five songs match, and `/Songs` finds each of them for
+what was typed, "See all {n}" beside "Charts" MUST open `/Songs` searching for it (see SONGPAGE-001).
 
 #### Scenario: a song with eight charts
 - **GIVEN** PlayerOne is on a phone, their singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
@@ -352,7 +352,7 @@ mix from the pill does (see CURMIX-003).
 #### Scenario: Enter on a mix's name
 - **GIVEN** a visitor viewing Phoenix 2 has typed "phoenix"
 - **WHEN** they press Enter
-- **THEN** the answer below "Switch to Phoenix", Phoenix Score Calculator, opens
+- **THEN** the answer below "Switch to Phoenix", the page of Phoenix (see MIXPAGE-002), opens
 - **AND** Phoenix 2 is still the mix in view
 
 ### Requirement: SEARCH-024 Nothing by that name gets the closest ones
@@ -360,8 +360,10 @@ When nothing matches what is typed, and the server has found no player or could 
 "Nothing is called “{typed}”, on any mix" and then, after "Closest:", list at most three pages and three songs whose
 name, the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two
 for seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals.
-With none that near it MUST list, under "Start here", the first four pages of SEARCH-014. When the server could not be
-asked, the line of SEARCH-022 that says so MUST be there too, and with no name that near it MUST be all there is.
+Where the file of other mixes couldn't be read it MUST say "on {mix}" in place of "on any mix", and the next letter
+MUST ask for it again. With none that near it MUST list, under "Start here", the first four pages of SEARCH-014. When
+the server could not be asked, the line of SEARCH-022 that says so MUST be there too, and with no name that near it
+MUST be all there is.
 
 #### Scenario: a misspelled song
 - **GIVEN** a visitor is viewing Phoenix 2
@@ -401,7 +403,7 @@ browser's own way to open a new tab works on it.
 | a page that says "Sign in" | `/Login`, which leads on to that page (see SIGNIN-008) |
 | a tier list folder | `/TierLists/{Single, Double or CoOp}/{level}` |
 | the recent folders | the folder whose ball is marked, or the first |
-| a song, whether or not the mix in view has it | its page (see SONGPAGE-002). Where one of its balls is marked, by a level that was typed (see SEARCH-020) or with the arrow keys (see SEARCH-025), Enter opens that chart |
+| a song, whether or not the mix in view has it | its page (see SONGPAGE-002). Where one of its balls is marked, by a level that was typed (see SEARCH-020) or with the arrow keys (see SEARCH-025), Enter opens that chart. A song of which the mix in view has nothing but ghost charts leads to the first of them (see GHOST-003) |
 | a ball | that chart |
 | an artist or a step artist | their page, or their song's where it's the only one (see ARTIST-003) |
 | a mix | its page (see MIXPAGE-002) |
@@ -456,10 +458,11 @@ and for desktops (see SEARCH-027).
 
 ### Requirement: SEARCH-029 What isn't on the mix in view is found below what is
 Songs the mix in view doesn't have, the people behind songs and steps, and mixes MUST be found on the lines of
-SEARCH-016, a song by its Korean name and a person by a credit that's theirs alone too, and MUST stand as SEARCH-015
-orders them, below the songs of the mix in view. A row MUST say what the table does. Where all that's found is on
-other mixes, "Nothing on {mix}" MUST stand over it. With more than three songs under "On other mixes", "See {n} on All
-Mixes" MUST open `/Songs` over every mix, searching for what was typed (see SONGPAGE-001).
+SEARCH-016, a song by its Korean name and a person by a credit that's theirs alone too, but inside a word a person
+from four letters on (see SEARCH-016), and MUST stand as SEARCH-015 orders them, below the songs of the mix in view. A
+row MUST say what the table does. Where all that's found is on other mixes, "Nothing on {mix}" MUST stand over it.
+With more than three songs under "On other mixes", "See {n} on All Mixes" MUST open `/Songs` over every mix, searching
+for what was typed (see SONGPAGE-001).
 
 | Row | Says |
 |---|---|
@@ -470,7 +473,7 @@ Mixes" MUST open `/Songs` over every mix, searching for what was typed (see SONG
 #### Scenario: a song from XX
 - **GIVEN** a visitor is viewing Phoenix 2, which has no song called Adios; Everglow's was last on XX, and Eun Ji Won's on Fiesta 2
 - **WHEN** they type "adios"
-- **THEN** "Nothing on Phoenix 2" stands over "On other mixes", which lists Everglow's Adios with "XX, 2019" and Eun Ji Won's with "Fiesta 2, 2012"
+- **THEN** "Nothing on Phoenix 2" stands over "On other mixes", which lists Everglow's Adios with "XX, 2019 · Everglow", Eun Ji Won's with "Fiesta 2, 2012 · Eun Ji Won", and under them Adios - FULL SONG - with "NXA, 2008"
 
 #### Scenario: an artist as the answer
 - **GIVEN** a visitor is viewing Phoenix 2
@@ -481,4 +484,4 @@ Mixes" MUST open `/Songs` over every mix, searching for what was typed (see SONG
 - **GIVEN** a visitor is viewing Phoenix 2, which has SID-Sound's STEP and not KARA's Step
 - **WHEN** they type "step"
 - **THEN** STEP stands above everything from other mixes
-- **AND** KARA's stands under "On other mixes", with "Prime, 2014"
+- **AND** KARA's stands under "On other mixes", with "Prime, 2014 · KARA"

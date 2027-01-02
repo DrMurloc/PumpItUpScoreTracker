@@ -65,8 +65,8 @@ names.
 Everybody with two songs or more MUST have a page at `/Artists/{artist}`, and everybody who stepped two charts or more
 one at `/StepArtists/{artist}`, the name written the way CPAGE-002 writes a song's. Where two people would share an
 address, the one with fewer MUST have `-2` behind the name. Somebody with one song or one chart has no page of their
-own: their address and every link to them MUST lead to that song's page. An address nobody has MUST answer as PAGE-012
-says.
+own: their address, their row in the list and in the search MUST lead to that song's page. In a credit and under "Made
+together with" they MUST stand as plain text. An address nobody has MUST answer as PAGE-012 says.
 
 #### Scenario: a page and a song
 - **GIVEN** MAX made 54 songs, and PODA one, 4NT
@@ -125,14 +125,16 @@ The page MUST say what the table does, each where there is something to say.
 
 ### Requirement: ARTIST-006 What a step artist's page says
 The page MUST say what the table does, each where there is something to say, for the charts the reader looks at (see
-ARTIST-004).
+ARTIST-004), but for What they ask for, which counts everything they made.
 
 | What | Says |
 |---|---|
-| the name, in a sentence, in numbers | as on a song artist's page (see ARTIST-005), with charts in place of songs, and the way to the song artist of that name, where there is one |
+| the name | as on a song artist's page (see ARTIST-005) |
+| in a sentence | the skill they use most beyond the usual, and for the six with the most charts how many have more |
+| in numbers | as on a song artist's page (see ARTIST-005), with charts in place of songs, and the way to the song artist of that name, where there is one |
 | What they ask for | from ten charts with known skills on (see SKILLS-022): up to four skills they use more than everybody together and three they use less, each with how many of 100 charts have it, theirs and everybody's |
-| Levels | how many charts at each level (see MIXKIT-004); a press opens those in the chart list |
-| Most played | the 16 charts most players have a score on, and a way to all of them in the chart list |
+| Levels | how many charts at each level (see MIXKIT-004); a press opens those in the chart list; nothing for somebody who made co-ops alone |
+| Most played | the 16 charts most players have a score on, and a way to all of them in the chart list; letters aren't counted, so on a mix with legacy scoring they stand by name |
 
 #### Scenario: a hand
 - **GIVEN** 30 of 100 of a step artist's charts have Brackets, and 18 of 100 of everybody's
@@ -157,8 +159,8 @@ there MUST be neither.
 
 ### Requirement: ARTIST-008 A credit leads to everybody in it
 Wherever a song's or a chart's credit stands on a song's page (see SONGPAGE-003), a chart's page (see CPAGE-009) or in
-a chart's details (see DETAILS-004), it MUST read as it's printed, and each person in it MUST be a link of their own
-to where ARTIST-003 says. Whoever is nobody by PQL-026 MUST be no link.
+a chart's details (see DETAILS-004), it MUST read as it's printed, and each person in it who has a page (see
+ARTIST-003) MUST be a link of their own to it. Whoever is nobody by PQL-026 MUST be no link.
 
 #### Scenario: a credit of two
 - **GIVEN** the credit of Paradoxx is printed "SLAM & Nato"

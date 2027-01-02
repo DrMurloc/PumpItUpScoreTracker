@@ -265,6 +265,7 @@ CSV download PIU Scores serves is written.
 | Rise Arcade | `charts_rise-arcade.csv` |
 | All Mixes | `charts_all-mixes.csv` |
 | NX to Fiesta 2 | `charts_nx-new-xenesis_to_fiesta-2.csv` |
+| Fiesta and Prime, or any others that aren't neighbors | `charts_2-mixes.csv`, by how many they are |
 
 #### Scenario: a Phoenix 2 download
 - **GIVEN** a visitor's mix in view is Phoenix 2

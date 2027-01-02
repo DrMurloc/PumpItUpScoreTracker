@@ -42,7 +42,8 @@ order the list is in. Every word MUST begin a word of the song's name, its Korea
 or stand anywhere in one of them when it has three letters or more, and the artists MUST be known by each name PQL-026
 gives them. The words MUST find their chart in any order and spread over several of these names, and capitals, accents
 and signs MUST NOT matter. A level among them, written as in the table, MUST ask for that level (see PQL-004). A
-number alone MUST be a name, since songs are called 1950. The search MUST NOT become part of the filter.
+number alone MUST be a name, since songs are called 1950. The search MUST NOT become part of the filter. Only the
+first 200 letters MUST be read.
 
 #### Scenario: what players type
 - **GIVEN** Phoenix 2 is the mix in view
@@ -128,9 +129,9 @@ details (see CHLIST-012).
 | where it's from: "New" when it first came out on this mix, or else "From" and the mix it did, by its short name (see MIXKIT-006) | yes | only for a screen reader | yes |
 | who made the song, and who made the steps, as the game credits them | yes | - | yes |
 | its BPM, left out where nobody knows it | yes | - | on a wide page (see CHLIST-014) |
-| its skills: PIU Center's own picks for it (see SKILLS-022) | yes | - | on a wide page (see CHLIST-014) |
+| its skills: PIU Center's own picks for it (see SKILLS-022), on a phone two rows of them, held sideways one | yes | - | on a wide page (see CHLIST-014) |
 | what it's sorted by (see CHLIST-006) | yes | yes | yes |
-| the player's best on the mix: the score in its color (see GAMELIB-009), or a letter on a mix with legacy scoring; "Not played" without one | yes | the letter grade alone | yes |
+| the player's best on the mix: the score in the color of its grade, or a letter on a mix with legacy scoring; "Not played" without one | yes | the letter grade alone | yes |
 | Record and To Do (see CHLIST-012) | yes | - | - |
 
 #### Scenario: where a chart is from
@@ -157,9 +158,9 @@ picked MUST be printed on every result, in the words of the table; the one the l
 | Sort | First | Goes by | Printed, and where nobody knows |
 |---|---|---|---|
 | Level | highest | the level, then the scoring level; a chart without one stands in the middle of its level | - |
-| Scoring level | highest | what a filter's `scoringLevel` asks (see PQL-002) | "Scoring level 21.4", "Not rated" |
+| Scoring level | highest | the scoring level a filter's `scoringLevel` asks about (see PQL-002), exact and not rounded | "Scoring level 21.4", "Not rated" |
 | Pass Difficulty | hardest | its pass difficulty (see CTIER-001) | "Pass: Very Hard", "Not rated" |
-| Popularity | most | how many players have a score on it on the mix (see CSTATS-001) | "40 players" |
+| Popularity | most | how many players have a score on it on the mix (see CSTATS-001); 0 on a mix with legacy scoring, where no letters are counted | "40 players" |
 | Newest content | newest | the day it first came out on any mix | its update there and the day, "v1.03.0 · Nov 24, 2026", or the other mix and its update, "XX · v1.00.0" |
 | Name | A to Z | the song's name | - |
 | BPM | fastest | the song's fastest speed | "BPM 180", "BPM 100 to 440", "BPM unknown" |
@@ -167,6 +168,7 @@ picked MUST be printed on every result, in the words of the table; the one the l
 | Duration | longest | the song's length | "2:07", "Length unknown" |
 | My grade, signed in | highest | the player's best | the best itself |
 | My recent, signed in | newest | when that best was set | "3 days ago", "Today" |
+| Yours first, signed in | what they've played | see CHLIST-023; on one mix what they've played there | - |
 
 #### Scenario: the hardest to pass
 - **GIVEN** a chart of Phoenix 2 is Very Hard to pass, and another has no pass difficulty yet
@@ -216,14 +218,14 @@ answer a permanent redirect to `/Charts`, without their query string.
 | Older key | Read as |
 |---|---|
 | `Song`, `SongName` | `Text`. A piece from the middle of a word is found from three letters on |
-| `LevelMin`, `LevelMax`, or `Difficulty` for both, with `Type` or `ChartType` | `level between 20-22`, or `level >= 20` with one end; `level between S20-S22` with Single, Double or Co-Op alone; `type in (…)` for any other pick, and beside the level wherever its side would bring other types along (see PQL-004) |
+| `LevelMin`, `LevelMax`, or `Difficulty` for both, with `Type` or `ChartType` | `level between 20-22`, or `level >= 20` with one end; `level between S20-S22` with Single, Double or Co-Op alone; `type in (…)` for any other pick, and beside the level wherever its side would bring other types along (see PQL-004); the co-ops come along by their number of players, but not on a mix where co-ops have levels of their own, as on Infinity |
 | `CoOp` | `level in (CoOp2, CoOp3)` |
 | `Slots` | `level = Crazy9` with a level, else `level = Crazy` |
 | `SongType`, `DebutMix`, `Version`, `StepArtist`, `Channel` | `songType`, `debutMix`, `version`, `stepArtist`, `channel` with `in (…)`, or `version <= '1.01.0'` for a mix's first updates; a channel by its token, or by its place in the game's order from 0 (see CHANNEL-001) |
 | `Artist`, `SongArtist` | `artist in (…)`, which finds what they made with others as well (see PQL-026) |
 | `Debut=1` | `debut = true` |
 | `Badges` | `skill in (…)` |
-| `BpmMin`, `NpsMin`, `NoteMin`, `SlMin`, `DurMin` and their `Max` | `bpm`, `nps`, `noteCount`, `scoringLevel` and `duration` from the one to the other, a length in seconds |
+| `BpmMin`, `NpsMin`, `NoteMin`, `SlMin`, `DurMin` and their `Max` | `bpm`, `nps`, `noteCount`, `scoringLevel` and `duration` from the one to the other, a length in seconds; `DurMax` without `DurMin` keeps the songs whose length nobody knows, as it always did: `duration in (0:00-1:30, none)` |
 | `PassDiff`, `ScoreDiff` | `passDifficulty in (…)`, `scoreDifficulty in (…)` |
 | `State` | `Unplayed` as `played = false`, `Played` as `played = true`, `Passed` as `passed = true`, `Failed` as `played = true and passed = false`, and `Unplayed` with `Failed` as `passed = false`; any others together joined by `or` |
 | `ScoreState` | `passed` as `Passed`, `broken` and `notpassed` as `Failed`, `ungraded` as `Unplayed` |
@@ -317,8 +319,9 @@ A press on a result MUST open the chart's details over the list (see DETAILS-001
 page's charts (see DETAILS-023), and MUST leave the search as it is; opened in a new tab, a result MUST lead to the
 chart's page (see CPAGE-001). For a chart on a mix with Phoenix scoring the dialog MUST be handed the chart's place on
 the official play ranking, among all charts and among those of its own type and level, where it has one (see
-POPULAR-017). On a card, Record MUST open the form of RECORD-001, and To Do MUST put the chart on that list or take it
-off (see CHARTS-021). The card MUST show at once what was saved, its border too.
+POPULAR-017). On a card, Record MUST open the form of a chart's details in a dialog of its own (see RECORD-014), and
+To Do MUST put the chart on that list or take it off (see CHARTS-021). The card MUST show at once what was saved, its
+border too.
 
 #### Scenario: opening a result
 - **GIVEN** a visitor has typed "slam" on `/Charts`
@@ -355,8 +358,9 @@ From 960 pixels wide the Table MUST have the columns below, in this order; narro
 heads. A column MUST NOT be there where nobody knows it of any chart of the mixes looked at. Where there's no room for
 all, whole columns MUST go, in the order of the last column and never the one the list is sorted by. A press on a head
 MUST sort as the menu does (see CHLIST-006), a second one MUST turn it round, and the head in use MUST say which way
-it runs. A sort that was picked and has no column MUST bring one of its own. What nobody knows of a chart MUST read
-"–", and a press anywhere on a row but on its line MUST open the chart's details.
+it runs. A sort that was picked and has no column MUST bring one of its own, but Yours first, which has nothing to
+print. What nobody knows of a chart MUST read "–", and a press anywhere on a row but on its line MUST open the chart's
+details.
 
 | Column | Holds | Sorts by | Goes |
 |---|---|---|---|
@@ -463,12 +467,13 @@ out that one alone. A press on the words MUST open the drawer where the conditio
 being lit MUST NOT be said again. Where there's no room for all of them the last place MUST say how many more there
 are and open the drawer. "Clear" MUST take the whole filter away and leave the search, and the button Filters MUST say
 how many conditions there are, those of the quick filters too, but not what was left out for want of a sign-in (see
-CHLIST-011).
+CHLIST-011). Of a filter that isn't finished the list MUST NOT name the conditions: the line of CHLIST-011 stands
+there.
 
 #### Scenario: three conditions
 - **GIVEN** PlayerOne's filter is `level = S22 and skill = 'Twists' and passed = false`
 - **WHEN** they look over the list
-- **THEN** "S22" and "Twists" stand there, each with a ✕, and "Not passed" is lit among the quick filters
+- **THEN** "S22" and "With Twists" stand there, each with a ✕, and "Not passed" is lit among the quick filters
 - **AND** Filters says 3
 
 ### Requirement: CHLIST-019 The mix in view, or all of them
@@ -572,7 +577,7 @@ number.
 | Sort | First | Goes by | Printed |
 |---|---|---|---|
 | Mixes it stood on | most | how many mixes have had the chart | "12 mixes" |
-| Level changes | most | how often its level changed on the main line | "3 changes" |
+| Level changes | most | how often its level changed on the main line; a chart never on the main line since Exceed comes last both ways | "3 changes" |
 
 #### Scenario: the longest lived
 - **GIVEN** Extravaganza S13 has been on 28 mixes, more than any other chart
@@ -603,6 +608,6 @@ page MUST NOT, since each list has sorts of its own.
 - **THEN** `/Songs` lists the 6, with "slam" still in the search line
 
 #### Scenario: everything there ever was
-- **GIVEN** 10,195 charts of 1,149 songs have been on a mix, by 430 people and stepped by 147
+- **GIVEN** 10,195 charts of 1,149 songs have been on a mix, by 427 people and stepped by 147
 - **WHEN** a visitor opens `/Charts?Mixes=All`
-- **THEN** Songs says 1,149, Song Artists 430 and Step Artists 147
+- **THEN** Songs says 1,149, Song Artists 427 and Step Artists 147

@@ -62,7 +62,7 @@ A press on the map MUST do what the table says, at once. The last folder that is
 | a bar | turns its folder on or off |
 | a bar, with Shift held | lights everything from the bar pressed before to this one |
 | a level's number | turns that level on in every row in use, or off where all of them have it |
-| the name of a row that isn't in use | lights it at the levels of the others, and for Co-op at any number of players |
+| the name of a row that isn't in use | lights it at the levels of the others, and for Co-op at any number of players; where the page does without a level (see CHOOSE-004) and the others have none, the whole row |
 | the name of a row in use | takes the row out |
 
 #### Scenario: the same levels on both sides
@@ -77,7 +77,8 @@ A press on the map MUST do what the table says, at once. The last folder that is
 
 ### Requirement: CHOOSE-004 Levels nobody chose make way
 While the page only suggests levels, the first stroke or press on the map MUST take the place of all of them, in every
-row. While the page asks for no level, every bar MUST be lit, and after the first stroke or press only what it picked.
+row. While the page asks for no level, every bar MUST be lit, or none where the page does without a level, as in the
+filters of the chart list (see CHLIST-016), and after the first stroke or press only what it picked.
 
 #### Scenario: a suggestion
 - **GIVEN** a page suggests S15 to S18, and nobody has touched its map

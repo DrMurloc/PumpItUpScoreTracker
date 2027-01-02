@@ -26,7 +26,8 @@ mixes in anything else. Words on a mix's own color MUST be readable on it: on XX
 ### Requirement: LIB-002 What can be pressed can be reached, seen and hit
 Everything that can be pressed MUST be reachable with the keyboard, MUST show the same ring while it has the focus,
 MUST have a name a screen reader can say, and MUST take a finger's press on at least 44 by 44 pixels, however small it
-is drawn.
+is drawn. A bar of a graph that stands beside its neighbors MUST be as wide as its place and no wider (see MIXKIT-004,
+MIXKIT-007).
 
 #### Scenario: a small icon under a finger
 - **GIVEN** an icon button drawn 32 pixels wide, on a phone

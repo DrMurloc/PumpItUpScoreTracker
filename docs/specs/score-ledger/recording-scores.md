@@ -23,13 +23,14 @@ conventions. The tools that call the API are not described here.
 ### Requirement: RECORD-001 One form, wherever a player types a score
 A player MUST type their record on a chart through the Record Score form, which MUST be offered where the table says
 and nowhere else, only to a signed-in player, and MUST record to the mix that place shows. A chart's details dialog
-has a form of its own, which sets the same record (see RECORD-014). The Weekly Charts and Daily Step record dialogs
-are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-007).
+has a form of its own, which sets the same record (see RECORD-014), and `/Charts` has that form as well, in a dialog
+that names the mix, the song's jacket, the difficulty and the song, reached by Record on a chart's card in the
+Comfortable look only, which records to the mix the chart is read on (see CHLIST-020). The Weekly Charts and Daily
+Step record dialogs are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-007).
 
 | Where | How the form is reached | Records to |
 |---|---|---|
 | The chart page | the pencil beside "Your best" (see RECORD-009) | the chart page's mix |
-| `/Charts` | Record on a chart's card, in the Comfortable look only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the mix the chart is read on (see CHLIST-020), which the dialog names |
 | The home page | the Quick Record widget, after a chart is picked (see QUICKREC-004) | the widget's mix (see QUICKREC-002) |
 
 #### Scenario: a visitor on the chart list

@@ -91,7 +91,7 @@ MUST NOT send anybody to another site.
 
 | What was pressed | Where it leads |
 |---|---|
-| the mix pill, or "Switch to" in the search (see SEARCH-023) | back to the page it was pressed on, at the address that page had at the press, less its `Mixes` (see CURMIX-003); to `redirectUrl` when the browser doesn't say which page that was |
+| the mix pill, or "Switch to" in the search (see SEARCH-023) | back to the page it was pressed on, at the address that page had at the press, less its `Mixes` and `FilterFrom` (see CURMIX-003); to `redirectUrl` when the browser doesn't say which page that was |
 | any other link, such as "Import my scores" in a recap, or a draw somebody sent (see RAND-028) | to `redirectUrl` |
 | one of these that needs a `redirectUrl`, and it is missing, a full address, or starts with `//` | to `/` |
 

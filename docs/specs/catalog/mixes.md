@@ -53,7 +53,7 @@ The page MUST have the parts of the table, in its order.
 | its head | the name, the day it came out, how many songs and charts, and for a signed-in player how many they've passed, with a way to the others in the chart list | - |
 | Its levels | how many charts at each level (see MIXKIT-004); a press opens those in the chart list | before Exceed, whose levels are on another scale (see MIXKIT-005) |
 | What changed | MIXPAGE-004 to MIXPAGE-007 | - |
-| Updates | the newest first, each with its day, or "Day unknown", and how many songs and charts it brought | on a mix with one version |
+| Updates | the newest first, those that brought a chart, each with its day, or "Day unknown", and how many songs and charts it brought | on a mix with one version |
 | Every song | A to Z, each with the lowest and the highest level it has here, or before Exceed how many charts | - |
 | Before, After | the mix before it and the one after it on the main line | on a mix beside the main line (see MIXKIT-006) |
 
@@ -69,7 +69,8 @@ The page MUST have the parts of the table, in its order.
 than it, and The 1st Dance Floor with the one after it. It MUST show the seven kinds of MIXPAGE-005 as numbers to
 press, open on the first that has something, and MUST NOT take a press on one with nothing. The pair and the kind MUST
 stand in the address: `From`, left out for the usual one, and `Show`, as `up`, `down`, `songs`, `charts`, `back`,
-`left` or `steps`. An address with `Show` MUST begin at "What changed".
+`left` or `steps`. An address with `Show` MUST begin at "What changed", and one that names a kind with nothing in it
+MUST open on the first that has something.
 
 #### Scenario: Phoenix 2
 - **GIVEN** Phoenix is the mix before Phoenix 2 on the main line
@@ -90,8 +91,8 @@ MUST be counted once, under the first line of the table that's true of it, or un
 |---|---|---|
 | "Uprated", "Downrated" | charts | on both mixes, with a higher level here, or a lower one |
 | "Came back" | charts | here and not on the other mix, but on a mix of the main line older than both |
-| "New songs" | songs | here, of a song the other mix has no chart of and that didn't come back |
-| "New charts" | charts | here and not on the other mix, of any other song |
+| "New songs" | songs | here, of a song that had no chart on the other mix, nor on any mix of the main line older than both |
+| "New charts" | charts | here and not on the other mix, of a song that had another chart there or on an older one |
 | "Left" | charts | on the other mix and not here |
 | "Re-stepped" | charts | on both mixes, with another number of notes (see CATALOG-010) |
 
@@ -123,10 +124,11 @@ and MUST say how many charts couldn't be compared for want of one.
 
 ### Requirement: MIXPAGE-007 A kind is shown folder by folder, or song by song
 Under each kind its charts MUST stand with their song, their level here and what it was, or their notes here and
-there. "Uprated", "Downrated" and "New charts" with more than 36 charts MUST show how many are in each folder as bars,
-by the level here, and one folder at a time, the fullest first. Under "Came back" and "Left" whole songs MUST stand
-before single charts of songs that stayed. A press on a chart MUST open its details (see DETAILS-001), on this mix, or
-on the other for one that left. Where a filter finds the same charts, a link MUST list them in the chart list.
+there. "Uprated", "Downrated", "New charts", "Came back" and "Left" with more than 36 charts MUST show how many are in
+each folder as bars, by the level here, and one folder at a time, the fullest first. Under "Came back" and "Left"
+whole songs MUST stand before the single charts of songs that stayed, and the folders hold those alone. A press on a
+chart MUST open its details (see DETAILS-001), on this mix, or on the other for one that left. Where a filter finds
+the same charts, a link MUST list them in the chart list.
 
 #### Scenario: the fullest folder
 - **GIVEN** 25 of the 302 charts Phoenix 2 uprated are a D22 there, more than in any other folder

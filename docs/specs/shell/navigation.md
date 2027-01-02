@@ -112,8 +112,9 @@ came from but never which page (see PAGE-017); what it shows is not described he
 
 ### Requirement: NAV-012 The bottom nav marks where you are
 The bottom nav MUST mark the slot for the page being shown: Home only on `/` itself, and every other slot on its own
-address and every address under it, ignoring letter case. The mark MUST follow the page as the player moves between
-pages and goes back and forward. While Menu's sheet is open Menu MUST be marked instead.
+address and every address under it, ignoring letter case, and Charts on `/Songs`, `/Artists`, `/StepArtists`, `/Mixes`
+and every address under them as well. The mark MUST follow the page as the player moves between pages and goes back
+and forward. While Menu's sheet is open Menu MUST be marked instead.
 
 #### Scenario: a weekly chart's address
 - **GIVEN** a visitor is viewing Phoenix
@@ -123,14 +124,14 @@ pages and goes back and forward. While Menu's sheet is open Menu MUST be marked 
 
 ### Requirement: NAV-016 The bottom nav slides away on scroll, and a page may dock actions above it or take the whole screen
 Below 960 pixels wide, on every page, scrolling down more than 8 pixels, however slowly, MUST slide the bottom nav
-away, and scrolling up more than 8 pixels or reaching the top or the end of the page MUST bring it back; every page
-MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav,
-which takes the foot of the screen while the bottom nav is away, and MUST NOT add anything to the menus or the bottom
-nav. While a page takes the whole screen the app bar and the bottom nav MUST be hidden at every width, and the page's
-own way back is the only way out. Weekly Charts (see WEEKPAGE-002), the chart list (see CHLIST-019), the Chart
-Randomizer (see RAND-016) and a tournament's page (see TDRAW-021) dock a bar there. Match mode is the one view that
-takes the whole screen: the Chart Randomizer's (see RAND-030), left by "Back to the draw", and a tournament's (see
-TDRAW-025), left by the tournament's name.
+away, but not while a finger is on the bar of mixes (see MIXKIT-008), and scrolling up more than 8 pixels or reaching
+the top or the end of the page MUST bring it back; every page MUST open with the bottom nav shown. A page MUST be able
+to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the bottom nav is
+away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the app bar and
+the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Weekly Charts (see
+WEEKPAGE-002), the chart list (see CHLIST-019), the Chart Randomizer (see RAND-016) and a tournament's page (see
+TDRAW-021) dock a bar there. Match mode is the one view that takes the whole screen: the Chart Randomizer's (see
+RAND-030), left by "Back to the draw", and a tournament's (see TDRAW-025), left by the tournament's name.
 
 #### Scenario: scrolling a long page
 - **GIVEN** a player on a phone is at the top of `/ChartRandomizer`

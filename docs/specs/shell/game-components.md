@@ -93,7 +93,8 @@ it.
 
 ### Requirement: GAMELIB-005 A chart card shows every badge it is given
 A chart card MUST show every badge its page gives it, at any width, and MUST NOT say in a number that there are more.
-Which of a chart's badges those are is in the page's spec.
+Which of a chart's badges those are is in the page's spec. A page with little room shows the first two rows of them on
+a phone, and one on a phone held sideways (see CHLIST-005).
 
 #### Scenario: six badges on a phone
 - **GIVEN** a page gives a card six badges
@@ -136,8 +137,9 @@ address with a page past the end MUST show the last one. With one page there MUS
 - **THEN** page 16 shows
 
 ### Requirement: GAMELIB-009 Your score's color says how it stands
-The reader's own score MUST have the color of its standing among their peers (see PEERS-014), and a press on it MUST say
-the place in words. Anyone else's score MUST be plain.
+The reader's own score MUST have the color of its standing among their peers (see PEERS-014), and a press on it MUST
+say the place in words. On the chart list, on a song's page and in a line through the mixes, which show scores of
+several mixes, it MUST have the color of its grade. Anyone else's score MUST be plain.
 
 #### Scenario: a press on the color
 - **GIVEN** PlayerTwo is #9 of 94 peers on Odin D23
