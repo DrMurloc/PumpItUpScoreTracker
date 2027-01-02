@@ -6,6 +6,8 @@ window.siteSearch = (() => {
     const INSIDE_A_WORD = 4;
     const NO_MATCH = 9;
 
+    const FEWEST_LETTERS_INSIDE_AN_ARTIST = 4;
+
     const KOREAN_ENDINGS = 'ᄀ ᄁ ᄀᄉ ᄂ ᄂᄌ ᄂᄒ ᄃ ᄅ ᄅᄀ ᄅᄆ ᄅᄇ ᄅᄉ ᄅᄐ ᄅᄑ ᄅᄒ ᄆ ᄇ ᄇᄉ ᄉ ᄊ ᄋ ᄌ ᄎ ᄏ ᄐ ᄑ ᄒ'.split(' ');
     const JAPANESE_OR_CHINESE = /[\u30a1-\u30fa\u3400-\u9fff]/;
     const ENDS_IN_A_LEVEL = /(?:^|\s)(hd|sp|dp|[sdc])\s?(\d{1,2})$/i;
@@ -140,8 +142,55 @@ window.siteSearch = (() => {
             };
         });
         return {
-            row: { ...song, kind: 'song', charts },
+            row: { ...song, kind: 'song', charts, page: charts.every(chart => chart.isGhost) ? charts[0].to : `/Songs/${name}` },
+            address: name,
+            artist: song.artist,
             names: [song.name, song.korean].filter(Boolean).map(fold)
+        };
+    }
+
+    function readElsewhere({ mixes, songs, songArtists, stepArtists, onTheMix }, songsHere) {
+        for (const song of songsHere.filter(song => onTheMix[song.address])) {
+            const { page, artist, isTwin, songs } = onTheMix[song.address];
+            if (page) song.row.page = `/Songs/${page}`;
+            song.artist = artist ?? song.artist;
+            song.row.by = isTwin && song.artist;
+            song.ofOneName = songs;
+        }
+        const others = songs.map(({ on = 0, page, isTwin, ...song }) => ({
+            row: {
+                ...song, kind: 'other', page: `/Songs/${page}`, mix: mixes[on].short ?? mixes[on].name, year: mixes[on].year,
+                by: isTwin && song.artist
+            },
+            age: on,
+            artist: song.artist,
+            names: [song.name, song.korean].filter(Boolean).map(fold)
+        }));
+        const rowsHere = new Map(songsHere.map(song => [song.address, song.row]));
+        const songAt = place => typeof place === 'number' ? others[place].row : rowsHere.get(place) ?? { page: `/Songs/${place}` };
+        const readArtists = (artists, kind, root) => artists.map(artist => {
+            const theirs = artist.songs.map(songAt);
+            return {
+                row: {
+                    kind, name: artist.name, made: artist.made, songs: theirs.filter(song => song.picture),
+                    only: artist.page ? null : theirs[0].name, to: artist.page ? `${root}/${artist.page}` : theirs[0].page
+                },
+                isHere: Boolean(artist.isHere),
+                name: fold(artist.name),
+                credits: (artist.knownAs ?? []).map(credit => ({ word: credit, ...fold(credit) }))
+            };
+        });
+        const behind = new Map();
+        for (const { name, knownAs = [], alsoIn = [] } of songArtists) {
+            for (const credit of [...knownAs, ...alsoIn]) behind.set(credit, [...behind.get(credit) ?? [], name]);
+        }
+        const pagesHere = new Set(songsHere.map(song => song.row.page));
+        return {
+            others: others.filter(song => !pagesHere.has(song.row.page)),
+            songArtists: readArtists(songArtists, 'song-artist', '/Artists'),
+            stepArtists: readArtists(stepArtists, 'step-artist', '/StepArtists'),
+            mixes: mixes.map((mix, age) => ({ row: { ...mix, kind: 'mix-page' }, age, names: [mix.name, mix.short].filter(Boolean).map(fold) })),
+            behind
         };
     }
 
@@ -219,6 +268,23 @@ window.siteSearch = (() => {
             found.match = ANY_ORDER;
         }
         return found;
+    }
+
+    function matchArtist(typed, artist) {
+        let found = { match: match(typed, artist.name) };
+        if (found.match > START) {
+            for (const credit of artist.credits) {
+                const its = match(typed, credit);
+                if (its < found.match) found = { match: its, word: credit.word };
+            }
+        }
+        return found.match === INSIDE_A_WORD && typed.letters.length < FEWEST_LETTERS_INSIDE_AN_ARTIST ? { match: NO_MATCH } : found;
+    }
+
+    function hasTheWord(name, word) {
+        if (word.length > 2) return name.letters.includes(word);
+        const startsHere = at => name.startsAWord[at] && !name.startsAWord.slice(at + 1, at + word.length).includes(true);
+        return [...name.letters].some((_, at) => startsHere(at) && name.letters.startsWith(word, at));
     }
 
     function over({ songs, destinations, ownCommunities = [], levels = {} }) {
@@ -331,6 +397,16 @@ window.siteSearch = (() => {
                 .slice(0, 3);
         }
 
+        function seeAll(rest, level, found, others, elsewhere) {
+            if (!elsewhere || !rest) return { ofSongs: found.length > 0 ? allOnCharts(rest, level, found) : null, ofOthers: null };
+            const played = found.filter(({ entry }) => entry.row.charts.some(chart => !chart.isGhost));
+            const hasMore = { ofSongs: played.length > 5, ofOthers: others.length > 3 };
+            if (!elsewhere.others || !hasMore.ofSongs && !hasMore.ofOthers) return { ofSongs: null, ofOthers: null };
+            const { isListed, here, everywhere } = allOnSongs(rest, elsewhere);
+            const isWhole = list => list.every(({ entry }) => isListed(entry));
+            return { ofSongs: hasMore.ofSongs && isWhole(played) ? here : null, ofOthers: hasMore.ofOthers && isWhole(others) ? everywhere : null };
+        }
+
         function allOnCharts(rest, level, found) {
             const listed = found.map(({ entry }) => entry.row.charts.filter(chart => !chart.isGhost));
             if (!rest) {
@@ -344,6 +420,34 @@ window.siteSearch = (() => {
             return count > 5 && findsThemAll ? { count, to: `/Charts?Song=${encodeURIComponent(rest)}` } : null;
         }
 
+        function othersFor(rest, { others }) {
+            const typed = read(rest);
+            return matches(others, song => best(typed, song.names)).sort((a, b) => a.match - b.match || a.entry.age - b.entry.age || bestThenShortestName(a, b));
+        }
+
+        function artistsFor(typed, artists) {
+            return artists.map(entry => ({ entry, ...matchArtist(typed, entry) })).filter(found => found.match < NO_MATCH)
+                .sort((a, b) => a.match - b.match || Number(Boolean(a.word)) - Number(Boolean(b.word)) || b.entry.row.made - a.entry.row.made);
+        }
+
+        function mixPagesFor(typed, mixes) {
+            return matches(mixes, mix => best(typed, mix.names)).filter(found => found.match <= START_OF_A_WORD)
+                .sort((a, b) => a.match - b.match || a.entry.age - b.entry.age);
+        }
+
+        function allOnSongs(rest, { others, behind }) {
+            const words = rest.split(/[^\p{L}\p{N}\p{M}]+/u).map(word => fold(word).letters).filter(Boolean);
+            const namesOf = song => song.everyName ??= [...song.names, ...[song.artist, ...behind.get(song.artist) ?? []].filter(Boolean).map(fold)];
+            const isListed = song => words.length > 0 && (words.every(word => namesOf(song).some(name => hasTheWord(name, word)))
+                || namesOf(song).some(name => name.letters.startsWith(words.join(''))));
+            const here = allSongs.filter(({ row }) => row.charts.some(chart => !chart.isGhost)).filter(isListed).reduce((sum, { ofOneName = 1 }) => sum + ofOneName, 0);
+            const text = `Text=${encodeURIComponent(rest)}`;
+            return {
+                isListed, here: { count: here, to: `/Songs?${text}`, isOfSongs: true },
+                everywhere: { count: here + others.filter(isListed).length, to: `/Songs?Mixes=All&${text}` }
+            };
+        }
+
         function songsAndDifficultiesFor(text, rest, level) {
             if (!text) return [];
             const found = songsFor(rest && read(rest), level);
@@ -355,7 +459,7 @@ window.siteSearch = (() => {
             return level ? found : found.sort((a, b) => a.match - b.match);
         }
 
-        function ask(text, people) {
+        function ask(text, people, elsewhere) {
             const wanted = text.trim();
             const typed = read(wanted);
             const level = readLevel(wanted);
@@ -364,12 +468,18 @@ window.siteSearch = (() => {
             let pages = pagesFor(typed);
             const folders = foldersFor(wanted, typed);
             let songsFound = folders.length > 0 ? songsFor(rest && read(rest), level) : songsAndDifficultiesFor(wanted, rest, level);
-            const all = songsFound.length > 0 ? allOnCharts(rest, level, songsFound) : null;
             const communities = communitiesFor(typed, pages);
             const mixes = allMixes.filter(mix => match(typed, mix.name) <= START || isOneOf(typed, mix.words));
 
-            const nobody = people !== undefined && !people?.length;
-            const foundNothing = [pages, folders, songsFound, communities].every(list => list.length === 0);
+            const isThere = Boolean(elsewhere?.others);
+            const songsElsewhere = isThere && rest ? othersFor(rest, elsewhere) : [];
+            const songArtists = isThere ? artistsFor(typed, elsewhere.songArtists) : [];
+            const stepArtists = isThere ? artistsFor(typed, elsewhere.stepArtists) : [];
+            const mixPages = isThere ? mixPagesFor(typed, elsewhere.mixes) : [];
+            const { ofSongs, ofOthers } = seeAll(rest, level, songsFound, songsElsewhere, elsewhere);
+
+            const nobody = people !== undefined && !people?.length && !elsewhere?.isComing;
+            const foundNothing = [pages, folders, songsFound, communities, songsElsewhere, songArtists, stepArtists, mixPages].every(list => list.length === 0);
             if (foundNothing && nobody) {
                 songsFound = closestSongs(read(rest));
                 pages = closestPages(typed);
@@ -377,40 +487,49 @@ window.siteSearch = (() => {
             const isClosest = foundNothing && songsFound.length + pages.length > 0;
 
             const standsAlone = ({ entry }) => entry.row.inMenu || !entry.row.under;
+            const isOnTheMix = ({ entry }) => entry.isHere;
             const candidates = isClosest ? [] : [
-                ...folders, ...pages.filter(standsAlone), ...songsFound, ...communities, ...pages.filter(page => !standsAlone(page))
+                ...folders, ...pages.filter(standsAlone), ...songsFound, ...[...songArtists, ...stepArtists].filter(isOnTheMix), ...communities,
+                ...pages.filter(page => !standsAlone(page)), ...mixPages
             ].filter(found => found.match <= ANY_ORDER);
             const answer = candidates.reduce((first, next) => !first || next.match < first.match ? next : first, null);
-            const person = foundNothing && !isClosest && mixes.length === 0 ? people?.[0] : null;
+            const person = foundNothing && !isClosest && mixes.length === 0 && !elsewhere?.isComing ? people?.[0] : null;
 
             const dress = ({ entry, word, chart: called }) => {
-                if (entry.row.kind === 'page') return { ...entry.row, word };
+                if (['page', 'song-artist', 'step-artist'].includes(entry.row.kind)) return { ...entry.row, word };
                 if (entry.row.kind !== 'song') return entry.row;
                 const chart = called ?? chartAt(level, entry) ?? null;
                 return { ...entry.row, chart, without: level && rest && !chart ? level.called : null };
             };
             const section = (kind, found, most, more = null) => {
                 const isWeak = !isClosest && found[0]?.match > ANY_ORDER;
-                const rows = found.filter(each => each !== answer).slice(0, isWeak ? Math.min(2, most) : most).map(dress);
-                return { kind, rows, all: more, isWeak };
+                const shown = found.filter(each => each !== answer).slice(0, isWeak ? Math.min(2, most) : most);
+                return { kind, rows: shown.map(dress), all: more, isWeak, isAway: ['others', 'song-artists', 'step-artists'].includes(kind) && !shown.some(isOnTheMix) };
             };
             const sections = [
                 section('folders', folders, folders.length > 1 && /^co|^\d/i.test(wanted) ? 3 : 2),
-                section('pages', pages, 3),
-                section('songs', songsFound, 4, isClosest ? null : all),
+                section('pages', pages, elsewhere && !isClosest ? 2 : 3),
+                section('songs', songsFound, 4, isClosest ? null : ofSongs),
+                section('others', songsElsewhere, songsFound.length > 2 ? 3 : 5, ofOthers),
+                section('song-artists', songArtists, 3),
+                section('step-artists', stepArtists, 2),
+                section('mix-pages', mixPages, 2),
                 section('communities', communities, 2)
             ].filter(({ rows }) => rows.length > 0);
+            const isHereInside = sections.some(({ kind, isWeak }) => kind === 'songs' && isWeak);
+            const comesLast = ({ isWeak, isAway }) => isWeak || isAway && isHereInside;
             const others = (people ?? []).filter(each => each !== person).slice(0, 3).map(each => ({ ...each, kind: 'person' }));
 
             return {
                 mixes: mixes.map(({ row }) => row),
                 answer: answer ? dress(answer) : person ? { ...person, kind: 'person' } : null,
                 sections: [
-                    ...sections.filter(({ isWeak }) => !isWeak),
-                    ...sections.filter(({ isWeak }) => isWeak),
+                    ...sections.filter(each => !comesLast(each)),
+                    ...sections.filter(comesLast),
                     ...(others.length > 0 ? [{ kind: 'people', rows: others, all: null }] : [])
                 ].map(({ kind, rows, all: more }) => ({ kind, rows, all: more })),
                 isClosest,
+                isNowhereHere: !answer && sections.length > 0 && sections.every(({ isAway }) => isAway),
                 isNothing: foundNothing && nobody && !isClosest && mixes.length === 0
             };
         }
@@ -427,7 +546,8 @@ window.siteSearch = (() => {
         }
 
         const rows = entries => entries.map(({ row }) => row);
-        return { ask, balls, pages: rows(allPages), folders: rows(allFolders), communities: rows(allCommunities) };
+        const learn = file => readElsewhere(file, allSongs);
+        return { ask, balls, learn, language: destinations.language, pages: rows(allPages), folders: rows(allFolders), communities: rows(allCommunities) };
     }
 
     return { over };

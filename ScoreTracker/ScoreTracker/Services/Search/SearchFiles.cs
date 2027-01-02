@@ -32,6 +32,17 @@ public sealed class SearchFiles(
         });
     }
 
+    public Task<SearchFile> Elsewhere(MixEnum mix, CancellationToken cancellationToken = default)
+    {
+        return Kept(CacheKeys.Mix("SearchElsewhere", mix), async () =>
+        {
+            var found = await mediator.Send(new GetElsewhereQuery(mix), cancellationToken);
+            var mixes = await mediator.Send(new GetMixListQuery(), cancellationToken);
+            var koreanNames = await mediator.Send(new GetTranslatedSongNamesQuery("ko-KR"), cancellationToken);
+            return SearchFile.Holding(SearchElsewhere.From(found, mixes, koreanNames)).Pack();
+        });
+    }
+
     public async Task<SearchFile> Destinations(MixEnum mix, string language,
         CancellationToken cancellationToken = default)
     {
@@ -46,6 +57,11 @@ public sealed class SearchFiles(
     public async Task<string> SongsAddress(MixEnum mix, CancellationToken cancellationToken = default)
     {
         return $"/Search/Songs/{ChartSlugs.MixSlug(mix)}/{(await Songs(mix, cancellationToken)).Hash}";
+    }
+
+    public string? ElsewhereAddress(MixEnum mix)
+    {
+        return features.IsOn(FeatureToggle.EveryMix) ? $"/Search/Elsewhere/{ChartSlugs.MixSlug(mix)}" : null;
     }
 
     public Task<string> DestinationsAddress(MixEnum mix, string language,

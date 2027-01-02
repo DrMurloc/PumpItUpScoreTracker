@@ -48,7 +48,7 @@
 
     protected override void OnParametersSet()
     {
-        string sentence = L["Sign in to see how many of the {0} charts on {1} you’ve passed.", OnTheMix, Mix.GetName()], words = L["Sign in"];
+        string sentence = Page.ChartsOnTheMix == 1 ? L["Sign in to see if you’ve passed the one chart on {0}.", Mix.GetName()] : L["Sign in to see how many of the {0} charts on {1} you’ve passed.", OnTheMix, Mix.GetName()], words = L["Sign in"];
         var at = sentence.IndexOf(words, StringComparison.Ordinal);
         _signIn = at < 0 ? ("", sentence, "") : (sentence[..at], words, sentence[(at + words.Length)..]);
     }

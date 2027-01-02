@@ -73,6 +73,8 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
         _mediator.Setup(m => m.Send(It.Is<GetTranslatedSongNamesQuery>(q => q.CultureCode == "ko-KR"),
             It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Name, Name> { ["Gargoyle"] = "가고일" });
         GivenCommunities("World", "Brazil");
+        _mediator.Setup(m => m.Send(It.IsAny<GetElsewhereQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Elsewhere([new SongToFind(ChartSlugsTests.BuildChart(song: "Adios").Song, MixEnum.XX, "Everglow", false)], [], []));
+        _mediator.Setup(m => m.Send(It.IsAny<GetMixListQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([new MixInAList(MixEnum.XX, 2019, 1, 9, 1, [])]);
         _mediator.Setup(m => m.Send(It.IsAny<SearchPlayersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -304,12 +306,50 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "SEARCH-012")]
-    public async Task NeitherFileSaysAnythingAboutWhoIsLooking()
+    public async Task TheRestIsOneFileForEverybodyKeptForADayAndReadOnce()
     {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var visitors = await Get("/Search/Elsewhere/phoenix-2");
         _viewer = PlayerOne;
-        var (songs, destinations) = (await Get(await SongsAddress()), await Get(await DestinationsAddress()));
 
-        foreach (var body in new[] { songs.Body, destinations.Body })
+        Assert.Equal(visitors, await Get("/Search/Elsewhere/phoenix-2"));
+        Assert.Equal("public, max-age=86400", visitors.Kept);
+        Assert.Equal("Adios", JsonDocument.Parse(visitors.Body).RootElement.GetProperty("songs")[0].GetProperty("name").GetString());
+        _mediator.Verify(m => m.Send(It.IsAny<GetElsewhereQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/Search/Elsewhere/phoenix2")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark, false)]
+    [InlineData(FeatureState.SemiDark, true)]
+    [Trait("Verifies", "SEARCH-012")]
+    [Trait("Verifies", "TOGGLE-003")]
+    public async Task WhileTheRestIsHiddenItReachesOnlyTheOwnerAndNobodyKeepsIt(FeatureState state, bool isForTheOwner)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, state);
+        _viewer = Owner;
+        var owners = await _client.GetAsync("/Search/Elsewhere/phoenix-2");
+        Assert.Equal((isForTheOwner ? HttpStatusCode.OK : HttpStatusCode.NotFound, "no-store"), (owners.StatusCode, owners.Headers.CacheControl!.ToString()));
+
+        foreach (var outsider in new[] { PlayerOne, null })
+        {
+            _viewer = outsider;
+            var response = await _client.GetAsync("/Search/Elsewhere/phoenix-2");
+
+            Assert.Equal((HttpStatusCode.NotFound, "no-store"), (response.StatusCode, response.Headers.CacheControl!.ToString()));
+            Assert.DoesNotContain("Adios", await response.Content.ReadAsStringAsync());
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task NoFileSaysAnythingAboutWhoIsLooking()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _viewer = PlayerOne;
+        var (songs, destinations, elsewhere) = (await Get(await SongsAddress()), await Get(await DestinationsAddress()), await Get("/Search/Elsewhere/phoenix-2"));
+
+        foreach (var body in new[] { songs.Body, destinations.Body, elsewhere.Body })
         {
             Assert.DoesNotContain("PlayerOne", body);
             Assert.DoesNotContain(PlayerOne.Id.ToString(), body);

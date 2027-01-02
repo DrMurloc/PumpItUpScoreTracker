@@ -48,6 +48,8 @@ public sealed record Destination(
 
     public string? Under { get; init; }
 
+    public string? Beside { get; init; }
+
     public DestinationSection? Section { get; init; }
 
     public Func<MixEnum, bool> IsOn { get; init; } = _ => true;

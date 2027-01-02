@@ -30,10 +30,9 @@ public sealed class DestinationPagesTests
             "/Tournament/Join/{Token:guid}", "/Randomizer/Settings/{Token:guid}", "/Randomizer/Live/{Slug:guid}"
         },
         ["one chart, which the search finds as a song"] = new[] { "/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}" },
-        ["one song, opened from its charts and from the songs beside the chart list"] = new[] { "/Songs/{song}" },
-        ["the songs and the people who made them, tabs beside the chart list"] = new[] { "/Songs", "/Artists", "/StepArtists", "/Mixes" },
-        ["one mix or one of its updates, opened from that list, from the bar of mixes and from a song"] = new[] { "/Mixes/{mix}", "/Mixes/{mix}/{version}" },
-        ["one of those people, opened from their songs, their charts and the lists beside the chart list"] = new[] { "/Artists/{artist}", "/StepArtists/{artist}" },
+        ["one song, which the search finds as one"] = new[] { "/Songs/{song}" },
+        ["one mix or one of its updates, which the search finds as a mix"] = new[] { "/Mixes/{mix}", "/Mixes/{mix}/{version}" },
+        ["somebody who made songs or steps, whom the search finds by their name"] = new[] { "/Artists/{artist}", "/StepArtists/{artist}" },
         ["one tier list folder, which the search finds as a folder"] = new[]
         {
             "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"

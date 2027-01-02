@@ -777,6 +777,41 @@ details details > .sh-choice:not(summary) {
     color: var(--mix-ink-muted);
 }
 
+.sh-title > small > .piu-icon {
+    width: .9375rem;
+    height: .9375rem;
+    margin-right: .25rem;
+    vertical-align: -.1875rem;
+}
+
+.sh-row[data-elsewhere] .piu-jacket {
+    filter: saturate(.45) brightness(.8);
+}
+
+.sh-fan {
+    display: flex;
+    width: 4rem;
+}
+
+.sh-fan > .piu-jacket {
+    width: 2.5rem;
+    height: 1.5rem;
+    margin-right: -1.75rem;
+    border: 1px solid var(--mix-surface);
+}
+
+.sh-fan > .piu-jacket:nth-child(2) {
+    translate: 0 .3125rem;
+}
+
+.sh-fan > .piu-jacket:nth-child(3) {
+    translate: 0 .625rem;
+}
+
+.sh-year {
+    font: 700 var(--type-lead)/1 var(--font-display);
+}
+
 .sh-row[aria-selected=true] :is(small, i, .sh-where, .sh-more) {
     color: var(--ink-on-tint);
 }
@@ -1002,6 +1037,10 @@ details details > .sh-choice:not(summary) {
 .sh-say > b {
     font-weight: 500;
     color: var(--mix-ink);
+}
+
+.sh-say[data-on-the-mix] > span {
+    display: block;
 }
 
 .sh-say > .piu-btn {

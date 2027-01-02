@@ -45,6 +45,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
     [Trait("Verifies", "SEARCH-021")]
     [Trait("Verifies", "SEARCH-023")]
     [Trait("Verifies", "SEARCH-024")]
+    [Trait("Verifies", "SEARCH-029")]
     [Trait("Verifies", "GHOST-002")]
     public async Task EverythingPeopleTypeGetsItsAnswer()
     {
@@ -171,6 +172,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
             {
                 songs = Songs(mix),
                 destinations = DestinationsOf(mix, view.Key.SignedIn, view.Key.Language),
+                elsewhere = Encoding.UTF8.GetString(OtherMixes.FileBeside(mix).Content),
                 ownCommunities = view.Key.SignedIn ? OwnCommunities : [],
                 questions = view.Select(row => new { typed = Text(row, "typed"), people = PeopleNamed(Text(row, "typed")).Select(person => new { name = person.Name }) }).ToArray()
             });

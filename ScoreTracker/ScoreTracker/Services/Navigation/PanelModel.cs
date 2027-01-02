@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ScoreTracker.Web.Services.Search;
 
 namespace ScoreTracker.Web.Services.Navigation;
@@ -15,6 +16,8 @@ public sealed record PanelModel(
     public string? Here { get; init; }
 
     public AdminAtAGlance? Admin { get; init; }
+
+    public bool FindsEveryMix => Facts.Elsewhere != null;
 }
 
 public sealed record PanelEntry(string Id, string Name, string To, string Icon)
@@ -26,6 +29,8 @@ public sealed record PanelEntry(string Id, string Name, string To, string Icon)
     public bool IsSetIn { get; init; }
 
     public string? Note { get; init; }
+
+    public string? AlsoAt { get; init; }
 }
 
 public sealed record PanelFacts(
@@ -38,4 +43,8 @@ public sealed record PanelFacts(
     IReadOnlyList<string> LeftOut,
     IReadOnlyList<string> OwnCommunities,
     IReadOnlyDictionary<string, int> Levels,
-    IReadOnlyList<SearchPage> Tournaments);
+    IReadOnlyList<SearchPage> Tournaments)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Elsewhere { get; init; }
+}

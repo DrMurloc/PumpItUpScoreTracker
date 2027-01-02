@@ -84,7 +84,7 @@ public sealed class PanelModelFactory(
                     ["{level}"] = folder[1]
                 },
                 Destinations.All.Where(d => d.NeedsRecap && !shell.HasRecap).Select(d => d.Id).ToArray(),
-                communities, await levels, tournaments))
+                communities, await levels, tournaments) { Elsewhere = files.ElsewhereAddress(mix) })
         {
             Here = WorthKeeping(shell, offered.ContainsKey, tournaments),
             Admin = currentUser.IsLoggedInAsAdmin ? news.AtAGlance() : null
@@ -131,8 +131,14 @@ public sealed class PanelModelFactory(
             ? new[] { Home, TierLists, Weekly, offered.ContainsKey(Pumbility) ? Pumbility : Charts }
             : new[] { TierLists, Weekly, Charts, Login };
         return slots.Where(offered.ContainsKey).Select(id => offered[id]).Select(destination =>
-            new PanelEntry(destination.Id, NameOnASlot(destination, shell.CurrentMix), destination.Address, destination.Icon)
-                { IsHere = IsAtOrUnder(shell.ActivePath, destination.Address) });
+        {
+            var beside = offered.Values.Where(other => other.Beside == destination.Id).Select(other => other.Address).ToArray();
+            return new PanelEntry(destination.Id, NameOnASlot(destination, shell.CurrentMix), destination.Address, destination.Icon)
+            {
+                IsHere = beside.Prepend(destination.Address).Any(address => IsAtOrUnder(shell.ActivePath, address)),
+                AlsoAt = beside.Length == 0 ? null : string.Join(' ', beside)
+            };
+        });
     }
 
     private string NameOnASlot(Destination destination, MixEnum mix)

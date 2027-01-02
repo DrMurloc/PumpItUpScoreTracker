@@ -65,6 +65,26 @@ public static class Destinations
             (l, _) => new(l["Folder Stats"], l["Your grades, passes and skills in one folder"],
                 l["Search words: tier-lists-folder-stats"]))
             { Under = "tier-lists", NeedsAccount = true },
+        new("songs", "/Songs", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.MusicNote,
+            (l, _) => new(l["Songs"], l["Every song the game ever had, with its charts"],
+                l["Search words: songs"]))
+            { MenuOrder = 3, Beside = "charts", Toggle = FeatureToggle.EveryMix },
+        new("song-artists", "/Artists", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.Mic,
+            (l, _) => new(l["Song Artists"], l["Who made the songs, and which ones"],
+                l["Search words: song-artists"]))
+            { MenuOrder = 4, Beside = "charts", Toggle = FeatureToggle.EveryMix },
+        new("step-artists", "/StepArtists", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.Draw,
+            (l, _) => new(l["Charts: Step Artists"], l["Who made the steps, and which charts"],
+                l["Search words: step-artists"]))
+            { MenuOrder = 5, Beside = "charts", Toggle = FeatureToggle.EveryMix },
+        new("mixes", "/Mixes", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.Layers,
+            (l, _) => new(l["Mixes"], l["Every version of the game, and what changed in each"],
+                l["Search words: mixes"]))
+            { MenuOrder = 6, Beside = "charts", Toggle = FeatureToggle.EveryMix },
         new("charts", "/Charts", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.List,
             (l, _) => new(l["Charts"], l["Search every chart and filter by level, BPM or artist"],
@@ -90,14 +110,14 @@ public static class Destinations
             (l, _) => new(l["Popularity"], l["The most played charts and songs this month"],
                 l["Search words: official-leaderboards-popularity"]))
             {
-                MenuOrder = 3, Section = DestinationSection.OfficialLeaderboards,
+                MenuOrder = 7, Section = DestinationSection.OfficialLeaderboards,
                 IsOn = mix => mix.HasOfficialBoards()
             },
         new("chart-randomizer", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Chart Randomizer"], l["Draw random charts for a set or a match"],
                 l["Search words: chart-randomizer"]))
-            { MenuOrder = 4 },
+            { MenuOrder = 8 },
         new("chart-randomizer-saved-settings", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Saved Settings"], l["Your named settings for a draw"],
@@ -122,18 +142,18 @@ public static class Destinations
             Icons.Material.Filled.Compare,
             (l, _) => new(l["Mix Changes"], l["See what moved, arrived or left between two mixes"],
                 l["Search words: mix-changes"]))
-            { MenuOrder = 5, GoneWith = FeatureToggle.EveryMix, AlsoAt = new[] { "/MixChanges/{from}/{to}" } },
+            { MenuOrder = 9, GoneWith = FeatureToggle.EveryMix, AlsoAt = new[] { "/MixChanges/{from}/{to}" } },
         new("pumbility", "/Pumbility", DestinationGroup.MyProgress,
             Icons.Material.Filled.Star,
             (l, _) => new(l["PUMBILITY"], l["What to play next to raise your PUMBILITY"],
                 l["Search words: pumbility"]))
-            { MenuOrder = 9, IsOn = mix => mix.HasPumbility(), NeedsAccount = true },
+            { MenuOrder = 13, IsOn = mix => mix.HasPumbility(), NeedsAccount = true },
         new("pumbility-pumbility-breakdown", "/Pumbility/Breakdown", DestinationGroup.MyProgress,
             Icons.Material.Filled.Star,
             (l, _) => new(l["PUMBILITY Breakdown"], l["Your top 50 and how far your next title is"],
                 l["Search words: pumbility-pumbility-breakdown"]))
             {
-                MenuOrder = 10, Under = "pumbility", IsOn = mix => mix.HasPumbility(), NeedsAccount = true,
+                MenuOrder = 14, Under = "pumbility", IsOn = mix => mix.HasPumbility(), NeedsAccount = true,
                 AlsoAt = new[] { "/Pumbility/Pool" }
             },
         new("pumbility-hardmode", "/Pumbility/Hardmode", DestinationGroup.MyProgress,
@@ -155,12 +175,12 @@ public static class Destinations
             Icons.Material.Filled.CloudUpload,
             (l, _) => new(l["Import Scores"], l["Bring your scores in from PIUGAME or a file"],
                 l["Search words: import-scores"]))
-            { MenuOrder = 11, IsOn = mix => !mix.UsesLegacyScoring(), NeedsAccount = true },
+            { MenuOrder = 15, IsOn = mix => !mix.UsesLegacyScoring(), NeedsAccount = true },
         new("upload-xx-scores", "/UploadXXScores", DestinationGroup.MyProgress,
             Icons.Material.Filled.CloudUpload,
             (l, _) => new(l["Upload XX Scores"], l["Bring letter grades in from a spreadsheet"],
                 l["Search words: upload-xx-scores"]))
-            { MenuOrder = 12, IsOn = mix => mix.UsesLegacyScoring(), NeedsAccount = true },
+            { MenuOrder = 16, IsOn = mix => mix.UsesLegacyScoring(), NeedsAccount = true },
         new("import-scores-score-check", "/UploadPhoenixScores", DestinationGroup.MyProgress,
             Icons.Material.Filled.CloudUpload,
             (l, _) => new(l["Score check"], l["Find scores an import missed"],
@@ -185,25 +205,25 @@ public static class Destinations
             Icons.Material.Filled.History,
             (l, _) => new(l["My Sessions"], l["Every session you played, newest first"],
                 l["Search words: my-sessions"]))
-            { MenuOrder = 13, NeedsAccount = true },
+            { MenuOrder = 17, NeedsAccount = true },
         new("titles", "/Titles", DestinationGroup.MyProgress,
             Icons.Material.Filled.MilitaryTech,
             (l, _) => new(l["Titles"], l["Every title, how to earn it and who holds it"],
                 l["Search words: titles"]))
-            { MenuOrder = 14, IsOn = mix => TitleLadders.HasLadder(mix) },
+            { MenuOrder = 18, IsOn = mix => TitleLadders.HasLadder(mix) },
         new("my-recap", "/Player/{me}/PhoenixRecap", DestinationGroup.MyProgress,
             Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["Your Phoenix story, slide by slide"],
                 l["Search words: my-recap"]))
             {
-                MenuOrder = 15, IsOn = mix => mix.HasRecap(), NeedsAccount = true, NeedsRecap = true,
+                MenuOrder = 19, IsOn = mix => mix.HasRecap(), NeedsAccount = true, NeedsRecap = true,
                 GoneWith = FeatureToggle.Recap2026
             },
         new("my-2026-recap", "/Player/{me}/Recap/2026", DestinationGroup.MyProgress,
             Icons.Material.Filled.Celebration,
             (l, _) => new(l["My Recap"], l["2026 Recap"],
                 l["Search words: my-2026-recap"]))
-            { MenuOrder = 15, NeedsAccount = true, Toggle = FeatureToggle.Recap2026 },
+            { MenuOrder = 19, NeedsAccount = true, Toggle = FeatureToggle.Recap2026 },
         new("your-page", "/Player/{me}", DestinationGroup.MyProgress,
             Icons.Material.Filled.Person,
             (l, _) => new(l["Your page"], l["Your numbers, folders and places on the boards"],
@@ -241,7 +261,7 @@ public static class Destinations
             Icons.Material.Filled.ViewWeek,
             (l, _) => new(l["Weekly Charts"], l["This week's charts, and today's Daily Step"],
                 l["Search words: weekly-charts"]))
-            { MenuOrder = 16, IsOn = mix => mix.HasWeeklyBoard() },
+            { MenuOrder = 20, IsOn = mix => mix.HasWeeklyBoard() },
         new("weekly-charts-daily-step", "/WeeklyCharts#daily", DestinationGroup.Compete,
             Icons.Material.Filled.Today,
             (l, _) => new(l["Daily Step"], l["Today's chart and its board"],
@@ -266,7 +286,7 @@ public static class Destinations
             Icons.Material.Filled.Groups,
             (l, _) => new(l["Communities"], l["Join a group and see its rankings"],
                 l["Search words: communities"]))
-            { MenuOrder = 17 },
+            { MenuOrder = 21 },
         new("communities-create-community", "/Communities", DestinationGroup.Compete,
             Icons.Material.Filled.Groups,
             (l, _) => new(l["Create Community"], l["Start a group of your own"],
@@ -281,12 +301,12 @@ public static class Destinations
             Icons.Material.Filled.Whatshot,
             (l, _) => new(l["Rivals"], l["Pick players to measure yourself against"],
                 l["Search words: rivals"]))
-            { MenuOrder = 20, NeedsAccount = true, InVisitorsMenu = true },
+            { MenuOrder = 24, NeedsAccount = true, InVisitorsMenu = true },
         new("march-of-murlocs", "/MarchOfMurlocs", DestinationGroup.Compete,
             Icons.Material.Filled.Timer,
             (l, _) => new(l["March of Murlocs"], l["The stamina ladder: 1 hour 45, as many points as you can"],
                 l["Search words: march-of-murlocs"]))
-            { MenuOrder = 19, IsOn = mix => mix.HasMarchOfMurlocs() },
+            { MenuOrder = 23, IsOn = mix => mix.HasMarchOfMurlocs() },
         new("march-of-murlocs-planner", "/MarchOfMurlocs/Planner", DestinationGroup.Compete,
             Icons.Material.Filled.Timer,
             (l, _) => new(l["Planner"], l["Build a March of Murlocs set from your scores"],
@@ -315,7 +335,7 @@ public static class Destinations
             (l, _) => new(l["Overview"], l["Who leads each board and where you stand"],
                 l["Search words: piu-scores-leaderboards-overview"]))
             {
-                MenuOrder = 22, Section = DestinationSection.PiuScoresLeaderboards, IsOn = mix => mix.HasPumbility(),
+                MenuOrder = 26, Section = DestinationSection.PiuScoresLeaderboards, IsOn = mix => mix.HasPumbility(),
                 Toggle = FeatureToggle.Leaderboards
             },
         new("piu-scores-leaderboards-rankings", LeaderboardsFrame.Rankings, DestinationGroup.Leaderboards,
@@ -323,7 +343,7 @@ public static class Destinations
             (l, _) => new(l["Leaderboards: Rankings"], l["Everyone on PIU Scores by PUMBILITY and more"],
                 l["Search words: piu-scores-leaderboards-rankings"]))
             {
-                MenuOrder = 23, Section = DestinationSection.PiuScoresLeaderboards,
+                MenuOrder = 27, Section = DestinationSection.PiuScoresLeaderboards,
                 Toggle = FeatureToggle.Leaderboards
             },
         new("rankings-completion", RankingBoards.AddressOf(LeaderboardKind.Completion), DestinationGroup.Leaderboards,
@@ -363,7 +383,7 @@ public static class Destinations
             (l, _) => new(l["Weekly & Daily"], l["All-time totals from Weekly Charts and Daily Step"],
                 l["Search words: piu-scores-leaderboards-weekly-daily"]))
             {
-                MenuOrder = 24, Section = DestinationSection.PiuScoresLeaderboards,
+                MenuOrder = 28, Section = DestinationSection.PiuScoresLeaderboards,
                 IsOn = mix => mix.HasWeeklyBoard(), Toggle = FeatureToggle.Leaderboards
             },
         new("piu-scores-leaderboards-by-the-numbers", LeaderboardsFrame.Numbers, DestinationGroup.Leaderboards,
@@ -371,7 +391,7 @@ public static class Destinations
             (l, _) => new(l["By the Numbers"], l["Arrows pressed, hours played and more, ranked"],
                 l["Search words: piu-scores-leaderboards-by-the-numbers"]))
             {
-                MenuOrder = 25, Section = DestinationSection.PiuScoresLeaderboards, IsOn = mix => mix.HasPumbility(),
+                MenuOrder = 29, Section = DestinationSection.PiuScoresLeaderboards, IsOn = mix => mix.HasPumbility(),
                 Toggle = FeatureToggle.Leaderboards
             },
         new("by-the-numbers-arrows-pressed", NumberBoards.AddressOf(LeaderboardKind.ArrowsPressed), DestinationGroup.Leaderboards,
@@ -499,7 +519,7 @@ public static class Destinations
             (l, _) => new(l["This Week"], l["Who climbed the official boards this week"],
                 l["Search words: official-leaderboards-this-week"]))
             {
-                MenuOrder = 27, Section = DestinationSection.OfficialLeaderboards,
+                MenuOrder = 31, Section = DestinationSection.OfficialLeaderboards,
                 IsOn = mix => mix.HasOfficialBoards()
             },
         new("official-leaderboards-rankings", "/OfficialLeaderboards/Rankings", DestinationGroup.Leaderboards,
@@ -507,7 +527,7 @@ public static class Destinations
             (l, _) => new(l["Rankings"], l["The official PUMBILITY ranking, refreshed weekly"],
                 l["Search words: official-leaderboards-rankings"]))
             {
-                MenuOrder = 28, Section = DestinationSection.OfficialLeaderboards,
+                MenuOrder = 32, Section = DestinationSection.OfficialLeaderboards,
                 IsOn = mix => mix.HasOfficialBoards(), AlsoAt = new[] { "/PlayerRankings" }
             },
         new("official-leaderboards-players", "/OfficialLeaderboards/Players", DestinationGroup.Leaderboards,
@@ -515,7 +535,7 @@ public static class Destinations
             (l, _) => new(l["Players"], l["Look up any player on the official boards"],
                 l["Search words: official-leaderboards-players"]))
             {
-                MenuOrder = 29, Section = DestinationSection.OfficialLeaderboards,
+                MenuOrder = 33, Section = DestinationSection.OfficialLeaderboards,
                 IsOn = mix => mix.HasOfficialBoards()
             },
         new("official-leaderboards-what-it-takes", "/OfficialLeaderboards/WhatItTakes", DestinationGroup.Leaderboards,
@@ -523,20 +543,20 @@ public static class Destinations
             (l, _) => new(l["What It Takes"], l["The levels it takes to reach each official rank"],
                 l["Search words: official-leaderboards-what-it-takes"]))
             {
-                MenuOrder = 30, Section = DestinationSection.OfficialLeaderboards,
+                MenuOrder = 34, Section = DestinationSection.OfficialLeaderboards,
                 IsOn = mix => mix.HasOfficialBoards()
             },
         new("communities-world", "/Community/Leaderboard?CommunityName=World", DestinationGroup.Leaderboards,
             Icons.Material.Filled.Groups,
             (l, _) => new(l["World"], l["Everyone public on PIU Scores, ranked"],
                 l["Search words: communities-world"]))
-            { MenuOrder = 26, Under = "communities", GoneWith = FeatureToggle.Leaderboards },
+            { MenuOrder = 30, Under = "communities", GoneWith = FeatureToggle.Leaderboards },
         new("phoenix-score-calculator", "/PhoenixCalculator", DestinationGroup.Calculators,
             Icons.Material.Filled.Calculate,
             (l, _) => new(l["Phoenix Score Calculator"], l["Turn judgments into a score and a grade"],
                 l["Search words: phoenix-score-calculator"]))
             {
-                MenuOrder = 6, IsOn = mix => mix.HasPhoenixCalculators(),
+                MenuOrder = 10, IsOn = mix => mix.HasPhoenixCalculators(),
                 AlsoAt = new[] { "/PhoenixCalculator/{mix}" }
             },
         new("pumbility-calculator", "/PumbilityCalculator", DestinationGroup.Calculators,
@@ -544,19 +564,19 @@ public static class Destinations
             (l, _) => new(l["PUMBILITY Calculator"], l["What any score on any level is worth"],
                 l["Search words: pumbility-calculator"]))
             {
-                MenuOrder = 7, IsOn = mix => mix.HasPhoenixCalculators(),
+                MenuOrder = 11, IsOn = mix => mix.HasPhoenixCalculators(),
                 AlsoAt = new[] { "/PumbilityCalculator/{mix}" }
             },
         new("lifebar-calculator", "/LifeCalculator", DestinationGroup.Calculators,
             Icons.Material.Filled.Battery4Bar,
             (l, _) => new(l["Lifebar Calculator"], l["How many misses you can take before you fail"],
                 l["Search words: lifebar-calculator"]))
-            { MenuOrder = 8 },
+            { MenuOrder = 12 },
         new("community-tools", "/CommunityTools", DestinationGroup.Community,
             Icons.Material.Filled.Extension,
             (l, _) => new(l["Community Tools"], l["Connect apps other players built on your scores"],
                 l["Search words: community-tools"]))
-            { MenuOrder = 31, NeedsAccount = true, InVisitorsMenu = true },
+            { MenuOrder = 35, NeedsAccount = true, InVisitorsMenu = true },
         new("community-tools-who-can-read-your-scores", "/CommunityTools", DestinationGroup.Community,
             Icons.Material.Filled.Extension,
             (l, _) => new(l["Who can read your scores"], l["See which tools read your scores and stop one"],
@@ -576,12 +596,12 @@ public static class Destinations
             Icons.Custom.Brands.Discord,
             (l, _) => new(l["Discord"], l["Ask, report a bug or talk to other players"],
                 l["Search words: discord"]))
-            { MenuOrder = 32 },
+            { MenuOrder = 36 },
         new("about", "/About", DestinationGroup.About,
             Icons.Material.Filled.Info,
             (l, _) => new(l["About"], l["Who runs the site, its source code and contact"],
                 l["Search words: about"]))
-            { MenuOrder = 33 },
+            { MenuOrder = 37 },
         new("about-privacy-policy", "/Privacy", DestinationGroup.About,
             Icons.Material.Filled.PrivacyTip,
             (l, _) => new(l["Privacy Policy"], l["What the site keeps about you"],
