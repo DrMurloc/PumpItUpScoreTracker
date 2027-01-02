@@ -95,6 +95,9 @@ public sealed class FilterDrawerWords(IStringLocalizer<App> L, IReadOnlyList<Mix
                 _ => L["Charts: Back"]
             },
             FilterKind.Version or FilterKind.UpToVersion => Update(value.First!.Text),
+            FilterKind.Type when value.First!.Text == "Co-op" => L["LevelMap: Co-op"],
+            FilterKind.Type or FilterKind.Skill or FilterKind.SongType or FilterKind.PassDifficulty or FilterKind.ScoreDifficulty or FilterKind.SavedIn =>
+                L[value.First!.Text],
             FilterKind.OnMix when asks.Sign == "<>" => L["Charts: Not {0}", value.First!.Text],
             FilterKind.Score or FilterKind.ScoringLevel or FilterKind.Nps or FilterKind.NoteCount or FilterKind.Bpm or FilterKind.Duration =>
                 asks.Sign switch
