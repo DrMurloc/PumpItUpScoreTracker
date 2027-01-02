@@ -262,11 +262,11 @@ async function openTheWantedSheets() {
 
 async function choose(door) {
     const address = door.dataset.sheet;
-    const before = history.state;
+    const [before, step] = [history.state, climb?.open];
     lastChosen = address;
     if (!waiting(address) && !await askFrom(door, address)) return;
     if (history.state !== before || lastChosen !== address) return;
-    history.pushState({ sheets: [...wantedSheets(), address], from: slides[at].dataset.s, step: climb?.open }, '');
+    history.pushState({ sheets: [...wantedSheets(), address], from: slides[at].dataset.s, step }, '');
     show(address);
 }
 
