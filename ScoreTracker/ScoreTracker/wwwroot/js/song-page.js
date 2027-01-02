@@ -9,16 +9,18 @@ function openFolder(id) {
   for (const link of all.querySelectorAll(A_FOLDER)) if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
 }
 
+function setThePicker() { const other = document.querySelector(`${OTHERS}[aria-current]`), picker = document.querySelector(PICKER); if (other && picker) picker.value = other.textContent; }
+
 async function draw(address) {
   const mine = ++asked; wanted = address; const page = await fetch(address).then(answer => answer.ok ? answer.text() : null).catch(() => null); if (mine !== asked) return true; if (page === null) return false;
   const now = new DOMParser().parseFromString(page, 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (now.length !== here.length) return false;
   const isTheSame = stands === address, wereOpen = isTheSame ? parts().map(part => !part.hidden) : [], kept = isTheSame ? folder : null;
   here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); stands = address; folder = null;
   if (kept) openFolder(kept); parts().forEach((part, at) => { if (wereOpen[at] && part.hidden) open(part); });
-  const other = document.querySelector(`${OTHERS}[aria-current]`), picker = document.querySelector(PICKER); if (other && picker) picker.value = other.textContent; return true;
+  setThePicker(); return true;
 }
 async function go(address) {
-  const isFocused = document.activeElement?.matches(A_WAY); if (!await draw(address)) { location.assign(address); return; }
+  const isFocused = document.activeElement?.matches(A_WAY); if (!await draw(address)) { wanted = stands; setThePicker(); location.assign(address); return; }
   if (isFocused && document.activeElement === document.body) document.querySelector(`${A_WAY}[aria-current]`)?.focus({ preventScroll: true });
 }
 
@@ -46,4 +48,4 @@ export function start(root, server) {
   });
 }
 
-export const drawYoursAgain = () => draw(location.href);
+export const drawYoursAgain = () => (stands === wanted ? draw : go)(location.href);

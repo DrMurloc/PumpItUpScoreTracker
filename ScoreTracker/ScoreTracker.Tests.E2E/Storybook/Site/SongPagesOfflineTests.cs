@@ -25,12 +25,15 @@ public sealed class SongPagesOfflineTests(StorybookFixture storybook) : LabTest(
     [Trait("Verifies", "SONGPAGE-004")]
     [Trait("Verifies", "ARTIST-005")]
     [Trait("Verifies", "ARTIST-006")]
+    [Trait("Verifies", "MIXPAGE-007")]
     [InlineData(Engine.Chrome, "Song", ".piu-songtrails a.hit")]
     [InlineData(Engine.Chrome, "SongArtist", ".piu-songcard a.ball")]
     [InlineData(Engine.Chrome, "StepArtist", "a.piu-tile")]
+    [InlineData(Engine.Chrome, "Mix", ".mp-moves a.mv:visible")]
     [InlineData(Engine.Safari, "Song", ".piu-songtrails a.hit")]
     [InlineData(Engine.Safari, "SongArtist", ".piu-songcard a.ball")]
     [InlineData(Engine.Safari, "StepArtist", "a.piu-tile")]
+    [InlineData(Engine.Safari, "Mix", ".mp-moves a.mv:visible")]
     public async Task AChartPressedWhileTheConnectionIsDownIsALinkToItsPage(Engine engine, string what, string chart)
     {
         await LoseTheLineOfAsync(what, engine);
@@ -57,5 +60,22 @@ public sealed class SongPagesOfflineTests(StorybookFixture storybook) : LabTest(
         await Page.Locator("[data-sp-more]:visible").ClickAsync();
 
         await Expect(Page.Locator(".piu-songcard:visible")).ToHaveCountAsync(30);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-014")]
+    [Trait("Verifies", "MIXPAGE-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheFoldersOfAMixStillOpenWhileTheConnectionIsDown(Engine engine)
+    {
+        await LoseTheLineOfAsync("Mix", engine);
+        await Page.WaitForFunctionAsync("new Promise(done => setTimeout(() => done(true), 700))");
+
+        await Page.Locator("[data-sp-more]:visible").ClickAsync();
+        await Expect(Page.Locator(".mp-moves .mv:visible")).ToHaveCountAsync(40);
+        await Page.GetByLabel("Double 12: 5 charts").ClickAsync();
+
+        await Expect(Page.Locator(".mp-moves .mv:visible")).ToHaveCountAsync(5);
     }
 }
