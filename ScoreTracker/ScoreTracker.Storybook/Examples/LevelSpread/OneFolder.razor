@@ -1,0 +1,14 @@
+<div class="pg-stack">
+    <LevelSpread Charts="_charts" Open="_open" OnPick="folder => _open = folder" />
+    <p class="pg-picked" role="status">@(_charts[_open] == 1 ? "1 chart" : $"{_charts[_open]} charts") of @_open would stand here.</p>
+</div>
+
+@code {
+    private static readonly Dictionary<Folder, int> _charts = new()
+    {
+        [new Folder(ChartType.Single, 12)] = 10, [new Folder(ChartType.Single, 13)] = 5, [new Folder(ChartType.Single, 16)] = 2, [new Folder(ChartType.Single, 21)] = 20,
+        [new Folder(ChartType.Double, 14)] = 9, [new Folder(ChartType.Double, 21)] = 17, [new Folder(ChartType.Double, 22)] = 25, [new Folder(ChartType.Double, 25)] = 1
+    };
+
+    private Folder _open = new(ChartType.Double, 22);
+}

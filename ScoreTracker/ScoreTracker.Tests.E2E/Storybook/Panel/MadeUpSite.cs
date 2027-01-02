@@ -213,6 +213,7 @@ public static class MadeUpSite
                 GetPlayersChartsQuery theirs => SampleChartLists.Answer(theirs),
                 GetMixNumbersQuery numbers => FilteredSongs.Answer(numbers),
                 GetSongsAtAddressQuery song => MadeUpSongPages.Answer(song),
+                GetMixPageQuery mix => MadeUpMixPages.Answer(mix),
                 GetSongArtistQuery artist => MadeUpSongPages.Answer(artist),
                 GetStepArtistQuery artist => MadeUpSongPages.Answer(artist),
                 GetPeopleListQuery people => MadeUpSongPages.Answer(people),

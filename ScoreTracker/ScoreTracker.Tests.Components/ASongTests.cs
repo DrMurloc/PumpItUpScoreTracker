@@ -111,6 +111,7 @@ public sealed class ASongTests : ComponentTestBase
         var page = Open(OfGoodNight());
 
         Assert.Equal(["2016 Prime 2 Arrives with S19", "2019 XX Uprated S20 ▲ from 19", "2023 Phoenix Not there", "2026 Phoenix 2 No change"], page.FindAll(".sp-story > li").Select(Read));
+        Assert.Equal(["/Mixes/prime-2", "/Mixes/xx", "/Mixes/phoenix", "/Mixes/phoenix-2"], page.FindAll(".sp-story .what > a").Select(mix => mix.GetAttribute("href")));
         Assert.Equal([("Single 19", "Prime2"), ("Single 20", "XX")], page.FindAll(".sp-story .ball").Select(chart => (chart.QuerySelector("img")!.GetAttribute("alt"), chart.GetAttribute("data-mix"))));
         Assert.All(page.FindAll(".sp-story .ball"), chart => Assert.StartsWith("/Charts/", chart.GetAttribute("href")));
     }
@@ -144,8 +145,18 @@ public sealed class ASongTests : ComponentTestBase
         Assert.Equal(["Song 1 2016, last on XX", "Song 2 2016"], page.FindAll(".sp-rail")[0].Children.Take(2).Select(Read));
         Assert.Equal(("/Songs/cross-ray", "Cross Ray Doin"), (page.FindAll(".sp-rail")[1].FirstElementChild!.GetAttribute("href"), Read(page.FindAll(".sp-rail")[1])));
         Assert.Equal("May 1, 2017", Read(page.FindAll(".piu-sectionhead small")[^1]));
-        Assert.Equal([("All 12 songs", "/Artists/dreamcatcher")], page.FindAll(".piu-sectionhead .end a").Where(all => Read(all).StartsWith("All")).Select(all => (Read(all), all.GetAttribute("href")!)));
+        Assert.Equal([("All 12 songs", "/Artists/dreamcatcher"), ("All 7 songs", "/Mixes/prime-2/1.04.0")], page.FindAll(".piu-sectionhead .end a").Where(all => Read(all).StartsWith("All")).Select(all => (Read(all), all.GetAttribute("href")!)));
         Assert.Empty(page.FindAll(".sp-only"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SONGPAGE-006")]
+    public void ASongThatCameWithItsMixLeadsToTheWholeMix()
+    {
+        var page = Open(OfGoodNight() with { CameWith = OfGoodNight().CameWith! with { IsTheMixsFirst = true } });
+
+        Assert.Equal("Came with Prime 2", Read(page.FindAll("h2")[^1]));
+        Assert.Equal(("The whole mix", "/Mixes/prime-2"), (Read(page.FindAll(".piu-sectionhead .end a")[^1]), page.FindAll(".piu-sectionhead .end a")[^1].GetAttribute("href")));
     }
 
     [Fact]
@@ -204,6 +215,7 @@ public sealed class ASongTests : ComponentTestBase
         Assert.Equal("by Somebody Nobody credited", Read(page.Find(".sp-hero .by")));
         Assert.Equal("One chart, on one mix. Only 10 other songs are like that.", Read(page.Find(".lead")));
         Assert.Equal(["Prime 2, v1.04.0", "May 1, 2017", "1,024 notes"], page.FindAll(".sp-one .sp-facts > span").Select(Read));
+        Assert.Equal(["/Mixes/prime-2", "/Mixes/prime-2/1.04.0"], page.FindAll(".sp-one .sp-facts a").Select(mix => mix.GetAttribute("href")));
         Assert.Single(page.FindAll(".sp-one .own .piu-score"));
         Assert.Equal((button, "/Charts/prime-2/pro-pop-mix/s17", hasVideo), (Read(page.Find(".sp-one .piu-btn")), page.Find(".sp-one .piu-btn").GetAttribute("href"), page.Find(".sp-one .piu-btn").HasAttribute("data-plays")));
         Assert.Empty(page.FindAll(".piu-songtrails"));
@@ -241,6 +253,7 @@ public sealed class ASongTests : ComponentTestBase
         Assert.Equal(("STEP", "Two songs have this name."), (Read(both.Find("h1")), Read(both.Find(".lead"))));
         Assert.Equal(["/Songs/step-sid-sound", "/Songs/step-kara"], both.FindAll(".sp-twins .to").Select(song => song.GetAttribute("href")));
         Assert.Equal(["STEP by SID-Sound 1 chart Prime 2 to now S9", "Step by KARA 123 BPM 1 chart Fiesta 2 to Prime S9"], both.FindAll(".sp-twins > article").Select(Read));
+        Assert.Equal(["/Mixes/prime-2", "/Mixes/fiesta-2", "/Mixes/prime"], both.FindAll(".sp-twins .sp-facts a").Select(mix => mix.GetAttribute("href")));
         Assert.Equal("Another song is called Good Night too: the one by KARA, the one from XX.", Read(one.Find(".sp-hat")));
     }
 

@@ -1,0 +1,12 @@
+<div class="sp-meter">
+    <i style="@FormattableString.Invariant($"--w:{(double)Passed / Of:0.####}")"></i>
+    <p>@ChildContent</p>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public int Passed { get; set; }
+
+    [Parameter] [EditorRequired] public int Of { get; set; }
+
+    [Parameter] [EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

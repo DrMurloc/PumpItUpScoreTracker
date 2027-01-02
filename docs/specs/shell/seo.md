@@ -90,7 +90,8 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | `/Artists/{artist}`, `/StepArtists/{artist}` | SEO-021 | none | `/Artists/{artist}`, `/StepArtists/{artist}` |
 | `/Songs/{song}` | SEO-020 | the song's jacket, and none where two songs share the address | `/Songs/{song}` |
 | `/TierLists`, `/TierLists/{folder}/{level}` | SEO-017 | none | `/TierLists`, `/TierLists/{Single\|Double\|CoOp}/{level}` |
-| `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
+| `/Mixes` | SEO-018 | none | `/Mixes` |
+| `/Mixes/{mix}`, `/Mixes/{mix}/{version}` | SEO-022 | none | `/Mixes/{mix}`, `/Mixes/{mix}/{version}` |
 | `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
 | `/PhoenixCalculator`, `/PhoenixCalculator/{mix}` | SEO-008 | none | `/PhoenixCalculator/{mix}` |
 | `/MarchOfMurlocs`, `/MarchOfMurlocs/{season id}` | SEO-009 | none | SEO-009 |
@@ -103,7 +104,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | a chart page | the path has one, two or more than three segments after `/Charts`, or the three name no chart on the mix they name |
 | a song's or an artist's page | the path has more than one segment after the list's address, or it names no song or nobody |
 | either tier list route | the first response carries no list for a visitor who is not signed in (see TIERS-028) |
-| Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
+| a mix's or an update's page | the path has more than two segments after `/Mixes`, or it names no mix, or no update of the mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
 | a March of Murlocs season | what follows `/MarchOfMurlocs/` is not an id, or is an id no season has; or there is no season for the bare route to show |
 | `/WeeklyCharts`, `/MarchOfMurlocs`, `/MarchOfMurlocs/Rules`, the routes of SEO-019 | the path ends in a slash |
@@ -175,25 +176,6 @@ that one among the mixes that carry the chart, in the order of its levels across
 - **WHEN** a crawler requests its page
 - **THEN** the description is "140 BPM." followed straight by the closing sentence
 
-### Requirement: SEO-007 Mix Changes carries its pair's counts
-A Mix Changes head MUST be for the pair the path names, and on the bare `/MixChanges` for the pair MIXDIFF-002 gives.
-Its title MUST be "Mix Changes: {from} to {to}", its canonical address `/MixChanges/{from}/{to}` in the two mixes'
-lowercase slugs (`phoenix-2`), and its description the sentence the table gives, its charts counted as MIXDIFF-005
-counts them, either one followed by " {r} charts were re-stepped." whenever any chart was re-stepped, all in the
-page's language.
-
-| The pair | Description |
-|---|---|
-| no chart was rerated, and no song and no chart arrived or left | "No chart levels, songs or charts changed between {from} and {to} in Pump It Up." |
-| anything else | "{to} changed {n} chart levels from {from} — {h} harder, {e} easier — added {a} songs and removed {d}.", where {a} and {d} count whole songs only, never a chart that came or went while its song stayed |
-
-#### Scenario: the bare route on Phoenix 2
-- **GIVEN** a visitor's mix in view is Phoenix 2 and their page is in English
-- **AND** Rise is the mix before Phoenix 2 on the timeline
-- **WHEN** that visitor's request for `/MixChanges` is answered
-- **THEN** the title is "Mix Changes: Rise to Phoenix 2"
-- **AND** the canonical address is `https://example.com/MixChanges/rise/phoenix-2`
-
 ### Requirement: SEO-008 Each calculator has one head per mix
 The PUMBILITY Calculator and the Phoenix Score Calculator MUST each carry one head per mix they serve, Phoenix 2 and
 Phoenix, titled "PUMBILITY Calculator — {mix}" and "Phoenix Score Calculator — {mix}" and described as the table says
@@ -253,7 +235,8 @@ canonical address.
 | a song's page | a music recording: the song's name, the description, the canonical address, the jacket, and each of its artists as a music group; nothing where two songs share the address | "Songs", `/Songs` |
 | a song artist's page | a music group: the name, the other names on their credits, the description and the canonical address | "Song Artists", `/Artists` |
 | a step artist's page | a person: the same | "Step Artists", `/StepArtists` |
-| Mix Changes | a dataset by PIU Scores: the title, the description, the canonical address, and the counts named "Charts re-rated", "Songs added" and "Songs removed", with "Charts re-stepped" only when the pair records note counts, about the two mixes as the video games "Pump It Up {mix}" | "Charts", `/Charts` |
+| a mix's page | a dataset by PIU Scores: the title, the description, the canonical address, and the numbers of what changed from the mix before (see MIXPAGE-005), each by its name, about the two mixes as the video games "Pump It Up {mix}" | "Mixes", `/Mixes` |
+| an update's page | the video game "Pump It Up {mix}" in that version: the title, the description, the canonical address and the day, where it's known | "Mixes", `/Mixes` |
 | PUMBILITY Calculator | a technical article by PIU Scores: the title, the description, the canonical address and the page's two-letter language code, about the mix as the video game "Pump It Up {mix}" | "Tools", `/PumbilityCalculator` |
 | Phoenix Score Calculator | the same as the PUMBILITY Calculator | "Tools", `/PhoenixCalculator` |
 | `/Welcome`, `/Login` | a website named "PIU Scores" at the site's address | no trail |
@@ -315,12 +298,12 @@ and its mixes in timeline order (see CATALOG-001).
 | 2 | every chart page of SEO-015 |
 | 3 | every song's page (see SONGPAGE-002), but not an address two songs share, by address |
 | 4 | every song artist's page, then every step artist's (see ARTIST-003), by address |
-| 5 | `/Charts`, `/Songs`, `/Artists`, `/StepArtists` and `/TierLists` |
-| 6 | `/WeeklyCharts` |
-| 7 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
-| 8 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
-| 9 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
-| 10 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
+| 5 | every mix's page but those of mixes whose songs nobody has, in timeline order, each followed by its updates' (see MIXPAGE-002) |
+| 6 | `/Charts`, `/Songs`, `/Artists`, `/StepArtists`, `/Mixes` and `/TierLists` |
+| 7 | `/WeeklyCharts` |
+| 8 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
+| 9 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
+| 10 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
 | 11 | `/ChartRandomizer` |
 | 12 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
 | 13 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
@@ -331,11 +314,11 @@ and its mixes in timeline order (see CATALOG-001).
 - **WHEN** a crawler reads `sitemap.xml`
 - **THEN** it lists `https://example.com/MarchOfMurlocs/Rules`
 
-#### Scenario: the pairs around Rise
-- **GIVEN** Rise Arcade and Rise sit between Phoenix and Phoenix 2 on the timeline
+#### Scenario: a mix and its updates
+- **GIVEN** Phoenix 2 came out with 1.00.0 and has had the updates 1.01.0, 1.02.0 and 1.03.0
 - **WHEN** a crawler reads `sitemap.xml`
-- **THEN** it lists `https://example.com/MixChanges/phoenix/rise-arcade`, `https://example.com/MixChanges/rise-arcade/rise` and `https://example.com/MixChanges/rise/phoenix-2`
-- **AND** it lists `https://example.com/MixChanges/phoenix/phoenix-2` once, after them
+- **THEN** it lists `https://example.com/Mixes/phoenix-2` and the three under it, `https://example.com/Mixes/phoenix-2/1.03.0` among them
+- **AND** it lists no address with 1.00.0, and none under `/MixChanges`
 
 ### Requirement: SEO-015 The sitemap lists every chart once, at its canonical address
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
@@ -398,6 +381,7 @@ view and with nothing asked, whatever the address's query.
 |---|---|---|
 | `/Charts` | "Charts on {mix}" | "{n} charts on {mix}, with levels, step artists, BPM and each mix they were on." |
 | `/Artists`, `/StepArtists` | "Song Artists on {mix}", "Step Artists on {mix}" | "{n} song artists on {mix}, with their songs and every mix they were on.", "{n} step artists on {mix}, with the charts they made and their levels." |
+| `/Mixes` | "Mixes since 1999" | "33 mixes in order, with the songs each one brought, kept and dropped." |
 | `/Songs` | "{mix} song list" | "{n} songs on {mix}, with levels, step artists, BPM and each mix they were on." |
 
 #### Scenario: a filtered address
@@ -463,3 +447,19 @@ is the page's own (see ARTIST-005, ARTIST-006), for everything they made, whatev
 - **WHEN** it requests `/Artists/banya?Mixes=xx`
 - **THEN** the document title is "BanYa: 101 songs and every chart | PIU Scores"
 - **AND** the canonical address is `https://example.com/Artists/banya`
+
+### Requirement: SEO-022 A mix's head has its numbers, an update's what it brought
+The heads of a mix's page and an update's MUST be titled and described as the table says, in the page's language,
+whatever the address's query: always from the mix before, and without that part on The 1st Dance Floor and on a mix
+beside the main line.
+
+| Page | Title | Description |
+|---|---|---|
+| `/Mixes/{mix}` | "{mix} song list, and what changed" | "{s} songs and {c} charts, since {day}. {n} songs were new, and what was uprated, downrated, added and taken out since {mix before}." |
+| `/Mixes/{mix}/{version}` | "{mix} {version}: {s} songs, {c} charts", as in "Phoenix 2 v1.02.0" | the day, then "New songs:" with up to five of those that first came out with it, then "The hardest is {song} {difficulty}." |
+
+#### Scenario: Phoenix 2
+- **GIVEN** Phoenix 2 came out on 2026-07-09 and has 686 songs and 4,940 charts, 29 of the songs new, and a crawler's request is answered in English
+- **WHEN** it requests `/Mixes/phoenix-2?From=xx`
+- **THEN** the document title is "Phoenix 2 song list, and what changed | PIU Scores"
+- **AND** the description is "686 songs and 4,940 charts, since Jul 9, 2026. 29 songs were new, and what was uprated, downrated, added and taken out since Phoenix."

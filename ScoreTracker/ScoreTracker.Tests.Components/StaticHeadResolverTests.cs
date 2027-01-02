@@ -172,6 +172,92 @@ public sealed class StaticHeadResolverTests
         Assert.Equal(("NIMGO, step artist: 745 charts", description, "https://piuscores.arroweclip.se/StepArtists/nimgo", false), (head!.Title, head.Description, head.Canonical, head.OfAnArtist!.MakesSongs));
     }
 
+    [Fact]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-018")]
+    public async Task TheListOfMixesSaysHowManyThereAreAndAsksForNothing()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+
+        var head = await Build().Resolve("/mixes/", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("Mixes since 1999", "33 mixes in order, with the songs each one brought, kept and dropped.", "https://piuscores.arroweclip.se/Mixes", null), (head!.Title, head.Description, head.Canonical, head.OgImage));
+        Assert.Empty(_mediator.Invocations);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-022")]
+    [InlineData(MixEnum.Phoenix2, 29, "686 songs and 4,940 charts, since Jul 9, 2026. 29 songs were new, and what was uprated, downrated, added and taken out since Phoenix.")]
+    [InlineData(MixEnum.Prex2, 0, "686 songs and 4,940 charts, since Jul 9, 2026. It brought no new song, and what was uprated, downrated, added and taken out since The Premiere 2.")]
+    [InlineData(MixEnum.Rise, 84, "686 songs and 4,940 charts, since Jul 9, 2026. 84 songs were new.")]
+    [InlineData(MixEnum.RiseArcade, 0, "686 songs and 4,940 charts, since Jul 9, 2026. It brought no new song.")]
+    [InlineData(MixEnum.FirstDanceFloor, 1, "686 songs and 4,940 charts, since Jul 9, 2026. 1 song was new.")]
+    public async Task AMixsHeadHasItsNumbersAndWhatItsComparedWithWhateverIsInView(MixEnum mix, int fresh, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var changed = new WhatChanged(mix.GetMixToCompareWith(), mix, new Dictionary<MixChange, int> { [MixChange.Uprated] = 302 });
+        _mediator.Setup(m => m.Send(new GetMixPageQuery(mix, null), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MixPage(mix, new DateOnly(2026, 7, 9)) { Songs = 686, Charts = 4_940, NewSongs = fresh, Changed = changed });
+
+        var head = await Build().Resolve($"/Mixes/{ChartSlugs.MixSlug(mix).ToUpperInvariant()}", MixEnum.XX, CancellationToken.None);
+
+        Assert.Equal(($"{mix.GetName()} song list, and what changed", description), (head!.Title, head.Description));
+        Assert.Equal(($"https://piuscores.arroweclip.se{mix.PagePath()}", null, changed), (head.Canonical, head.OgImage, head.OfAMix!.Changed));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-022")]
+    public async Task AMixNobodyHasTheSongsOfIsNamedAndSaysSo()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(new GetMixPageQuery(MixEnum.Pro, null), It.IsAny<CancellationToken>())).ReturnsAsync(new MixPage(MixEnum.Pro, null));
+
+        var head = await Build().Resolve("/Mixes/pro", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("Pro", "Its songs aren’t known yet.", null), (head!.Title, head.Description, head.OfAMix!.Changed));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-022")]
+    [InlineData(7, 3, true, "Phoenix 2 v1.02.0: 10 songs, 10 charts", "Oct 15, 2026. New songs: New 1, New 2, New 3, New 4, New 5. The hardest is DROP FRONT!ER D27.")]
+    [InlineData(0, 1, false, "Phoenix 2 v1.02.0: 1 song, 1 chart", "The hardest is DROP FRONT!ER D27.")]
+    public async Task AnUpdatesHeadSaysWhatItBrought(int newSongs, int olderSongs, bool isDayKnown, string title, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var page = new UpdatePage(new VersionStamp(MixEnum.Phoenix2, "1.02.0", isDayKnown ? new DateOnly(2026, 10, 15) : null, 30), Songs("New", newSongs), Songs("Older", olderSongs)) { Hardest = Songs("DROP FRONT!ER", 1)[0].Charts[0] with { Song = SongPages.ASong("DROP FRONT!ER", "xi") } };
+        _mediator.Setup(m => m.Send(new GetUpdatePageQuery(MixEnum.Phoenix2, "1.02.0"), It.IsAny<CancellationToken>())).ReturnsAsync(new UpdateAtAnAddress(page));
+
+        var head = await Build().Resolve("/Mixes/phoenix-2/1.02.0", MixEnum.Phoenix, CancellationToken.None);
+
+        Assert.Equal((title, description, "https://piuscores.arroweclip.se/Mixes/phoenix-2/1.02.0", page.Name), (head!.Title, head.Description, head.Canonical, head.OfAnUpdate!.Update));
+
+        static SongWithCharts[] Songs(string name, int many)
+        {
+            return Enumerable.Range(1, many).Select(at => SongPages.ASong($"{name} {at}", "Somebody"))
+                .Select(song => new SongWithCharts(song, [SongPages.AChart(song, ChartType.Double, MixEnum.Phoenix2, null, SongPages.On(MixEnum.Phoenix2, 27)).Chart])).ToArray();
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "TOGGLE-002")]
+    [InlineData("/Mixes", FeatureState.SemiDark, 0)]
+    [InlineData("/Mixes/phoenix-2", FeatureState.SemiDark, 0)]
+    [InlineData("/Mixes/phoenix-2/1.02.0", FeatureState.Dark, 0)]
+    [InlineData("/Mixes/no-such-mix", FeatureState.Live, 0)]
+    [InlineData("/Mixes/phoenix-2/1.02.0/songs", FeatureState.Live, 0)]
+    [InlineData("/Mixes/phoenix-2/1.00.0", FeatureState.Live, 1)]
+    public async Task AnAddressWithoutAMixsPageHasTheBareHead(string path, FeatureState state, int timesAsked)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, state);
+        _mediator.Setup(m => m.Send(It.IsAny<GetUpdatePageQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new UpdateAtAnAddress(null, IsTheRelease: true));
+
+        Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
+        Assert.Equal(timesAsked, _mediator.Invocations.Count);
+    }
+
     [Theory]
     [Trait("Verifies", "SEO-004")]
     [Trait("Verifies", "TOGGLE-002")]

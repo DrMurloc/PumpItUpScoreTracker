@@ -36,7 +36,7 @@ or a comment would be lost.
 | `/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown` | the Personalized Breakdown's charts |
 | `/` and `/Home` | the home page's widgets (see HOME-007) |
 | `/WeeklyCharts` | a chart on the page's boards |
-| `/MixChanges` and `/MixChanges/{FromSlug}/{ToSlug}` | the Arrived and Left charts (see MIXDIFF-009) |
+| `/Mixes/{mix}` and `/Mixes/{mix}/{version}` | a chart that changed, or that the update brought (see MIXPAGE-007) |
 | `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the PUMBILITY section's charts |
 | `/Titles` | a title's chart card |
 | `/Player/{UserIdParam:guid}` and `/Player/{UserIdParam:guid}/Sessions` | a player's charts and session rows |
@@ -70,7 +70,7 @@ Where that mix isn't the mix in view the dialog MUST name it.
 | `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
 | `/Charts`, `/Songs`, `/Artists/{artist}`, `/StepArtists/{artist}` | the mix the chart is read on (see CHLIST-020) |
 | `/Songs/{song}` | the mix in view, or else the newest that had the chart; in what happened to the song the mix of that line |
-| `/MixChanges` | the mix MIXDIFF-009 names |
+| `/Mixes/{mix}` and `/Mixes/{mix}/{version}` | the page's mix, or the one it's compared with for a chart that left (see MIXPAGE-007) |
 
 #### Scenario: a draw on another mix
 - **GIVEN** PlayerOne's mix in view is Phoenix 2, and they follow the spectate link of a draw that holds Phoenix charts
@@ -176,7 +176,6 @@ that doesn't offer the open tab MUST show `Scores`, and the tab again on the nex
 | Opened from | Tab | Board |
 |---|---|---|
 | a reported comment's `Open` on `/Admin/Comments` or `/Community/Members`, or `Open thread` on the chart page | `Comments`, standing in the comment's audience (see COMMENT-002) with the comment focused | |
-| `/MixChanges` | `Stats` (see MIXDIFF-009) | |
 | a standing's source on `/TierLists`, `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` or `/Player/{UserIdParam:guid}/Sessions` | `Scores` | that source's board |
 | any other choice on `/Player/{UserIdParam:guid}/Sessions` | | Competitive Peers, for the player the page belongs to |
 | any other choice on `/Pumbility` | | PUMBILITY peers on a mix that plays by Phoenix 2's PUMBILITY rules, Competitive Peers on any other |
@@ -416,7 +415,7 @@ stepped into (DETAILS-017), the dialog MUST have none of this, and while a score
 | `/Titles` | the charts of the title's ladder |
 | `/WeeklyCharts` | the week's charts, in their order |
 | `/Player/{UserIdParam:guid}` and `/Player/{UserIdParam:guid}/Sessions` | the list or the session the chart stands in |
-| `/MixChanges` | the tab's charts |
+| `/Mixes/{mix}` and `/Mixes/{mix}/{version}` | the charts of the kind that's shown, or the update's |
 | `/OfficialLeaderboards/Popularity`, and a player's Top 50 and placements on `/OfficialLeaderboards/Players` | the list the chart stands in |
 | `/MarchOfMurlocs/Session/{SessionId:guid}` | the session's charts |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the board's charts |
@@ -442,11 +441,11 @@ order, and the board on `/WeeklyCharts`, MUST follow once the dialog is closed.
 - **WHEN** they record 991,204 on it in its details and close them
 - **THEN** its card shows 991,204
 
-### Requirement: DETAILS-025 The dialog leads on to the song and its artists
+### Requirement: DETAILS-025 The dialog leads on to the song, its artists and the mix
 The dialog MUST lead to the page of its chart's song, saying how many charts it has had, "All {n} charts of {song}"
-(see SONGPAGE-002), and to each of its artists who has one, "{n} songs by {artist}" (see ARTIST-003), wherever it was
-opened from but on the page in question itself. A link that's followed MUST close the dialog first, so that Back leads
-to the page it was opened on.
+(see SONGPAGE-002), and to each of its artists who has one, "{n} songs by {artist}" (see ARTIST-003), and to the page
+of the mix it shows the chart on (see MIXPAGE-002), wherever it was opened from but on the page in question itself. A
+link that's followed MUST close the dialog first, so that Back leads to the page it was opened on.
 
 #### Scenario: the rest of a song
 - **GIVEN** a visitor has Good Night S20 open on `/TierLists`, a song with 11 charts over the years

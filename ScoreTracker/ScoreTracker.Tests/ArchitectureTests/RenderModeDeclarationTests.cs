@@ -22,6 +22,8 @@ public sealed class RenderModeDeclarationTests
     {
         "ASongArtistPage.razor",
         "ASongPage.razor",
+        "AMixPage.razor",
+        "AnUpdatePage.razor",
         "AStepArtistPage.razor",
         "ChartDetails.razor",
         "ChartsPage.razor",
@@ -38,6 +40,7 @@ public sealed class RenderModeDeclarationTests
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
         "Tools/MixChangesPage.razor",
+        "MixesPage.razor",
         "SongArtistsPage.razor",
         "SongsPage.razor",
         "StepArtistsPage.razor",

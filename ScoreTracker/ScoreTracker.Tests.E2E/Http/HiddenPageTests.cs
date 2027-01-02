@@ -38,6 +38,8 @@ public sealed class HiddenPageTests(E2EAppFixture fixture) : IAsyncLifetime
     [InlineData("/Songs/conflict", nameof(FeatureToggle.EveryMix))]
     [InlineData("/Artists", nameof(FeatureToggle.EveryMix))]
     [InlineData("/Artists/novasonic", nameof(FeatureToggle.EveryMix))]
+    [InlineData("/Mixes", nameof(FeatureToggle.EveryMix))]
+    [InlineData("/Mixes/phoenix", nameof(FeatureToggle.EveryMix))]
     public async Task ItsAddressAnswersLikeOneNoPageHasButForTheOwner(string page, string toggle)
     {
         await fixture.Seed.SeedToggleAsync(toggle, nameof(FeatureState.SemiDark));

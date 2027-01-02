@@ -33,6 +33,11 @@ internal static class NameLetters
         }
     }
 
+    public static string FirstLetterOf(string name)
+    {
+        return WordsOf(name).Select(word => word.Letters[0]).FirstOrDefault() is var letter && char.IsAsciiLetter(letter) ? $"{char.ToUpperInvariant(letter)}" : "#";
+    }
+
     private static string Fold(string word)
     {
         var folded = new StringBuilder();

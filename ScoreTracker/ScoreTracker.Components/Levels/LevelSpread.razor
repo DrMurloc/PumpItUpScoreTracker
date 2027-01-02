@@ -5,11 +5,11 @@
 @attribute [AnswersKey("Enter", "Picks that folder.")]
 @inject IStringLocalizer L
 
-<div role="group" @attributes="More" class="piu-levelspread">
-    <div class="in" style="--cols:@_highest">
-        @foreach (var level in Enumerable.Range(1, _highest))
+<div role="group" @attributes="More" class="piu-levelspread" data-numbers="@((Open != null).When())">
+    <div class="in" style="--cols:@(_highest - _lowest + 1)">
+        @foreach (var level in Enumerable.Range(_lowest, _highest - _lowest + 1))
         {
-            <div @key="level">@Bar(new Folder(ChartType.Single, level))<span data-quiet="@((level > 1 && level % Named != 0).When())" aria-hidden="true">@level</span>@Bar(new Folder(ChartType.Double, level))</div>
+            <div @key="level">@Bar(new Folder(ChartType.Single, level))<span data-quiet="@((Open == null && level > 1 && level % Named != 0).When())" aria-hidden="true">@level</span>@Bar(new Folder(ChartType.Double, level))</div>
         }
     </div>
 </div>
@@ -19,6 +19,7 @@
     private const int Named = 5;
 
     private IReadOnlyDictionary<Folder, int> _bars = new Dictionary<Folder, int>();
+    private int _lowest = 1;
     private int _highest = Usually;
     private double _most = 1;
 
@@ -35,6 +36,10 @@
     [Says("A bar was pressed: its folder. Without it and without `FolderHref` nothing can be pressed.")]
     public EventCallback<Folder> OnPick { get; set; }
 
+    [Parameter]
+    [Says("The folder whose charts stand under the bars, for a list that shows one at a time. Its bar is lit, each bar has its number, and they begin and end where there are charts.")]
+    public Folder? Open { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
@@ -42,7 +47,8 @@
     {
         _bars = Charts.Where(folder => folder.Key is { Level: not null, Type: not ChartType.CoOp } && folder.Value > 0)
             .GroupBy(folder => new Folder(folder.Key.Type.Category() == ChartTypeCategory.Single ? ChartType.Single : ChartType.Double, folder.Key.Level), folder => folder.Value).ToDictionary(folder => folder.Key, folder => folder.Sum());
-        _highest = _bars.Keys.Select(folder => folder.Level!.Value).Append(Usually).Max();
+        var levels = _bars.Keys.Select(folder => folder.Level!.Value).ToArray();
+        (_lowest, _highest) = Open == null || levels.Length == 0 ? (1, levels.Append(Usually).Max()) : (levels.Min(), levels.Max());
         _most = _bars.Values.Append(1).Max();
     }
 
@@ -51,8 +57,10 @@
         var side = folder.Type == ChartType.Single ? "s" : "d";
         if (!_bars.TryGetValue(folder, out var charts)) return @<i class="@side"></i>;
         var (words, tip, high) = (SpreadWords.Of(folder, charts, L), SpreadWords.InShort(folder, charts, L), $"--h:{(charts / _most).Plain()}");
-        return FolderHref != null ? @<a class="@side" href="@FolderHref(folder)" aria-label="@words" data-tip="@tip" style="@high"></a>
-            : OnPick.HasDelegate ? @<button type="button" class="@side" aria-label="@words" data-tip="@tip" style="@high" @onclick="() => OnPick.InvokeAsync(folder)"></button>
-            : @<span class="@side" role="img" aria-label="@words" data-tip="@tip" style="@high"></span>;
+        RenderFragment? number = Open == null ? null : @<em>@charts.ToString("N0")</em>;
+        var isOpen = folder == Open;
+        return FolderHref != null ? @<a class="@side" href="@FolderHref(folder)" aria-label="@words" data-tip="@tip" aria-current="@(isOpen ? "true" : null)" style="@high">@number</a>
+            : OnPick.HasDelegate ? @<button type="button" class="@side" aria-label="@words" data-tip="@tip" aria-pressed="@(Open == null ? null : isOpen ? "true" : "false")" style="@high" @onclick="() => OnPick.InvokeAsync(folder)">@number</button>
+            : @<span class="@side" role="img" aria-label="@words" data-tip="@tip" style="@high">@number</span>;
     }
 }

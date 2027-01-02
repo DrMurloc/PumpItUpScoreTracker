@@ -164,7 +164,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | the Official Leaderboards pages, when the mix in view has no official boards (see SWEEP-001) | Phoenix's boards |
 | the PUMBILITY section, when the mix in view has no PUMBILITY (see PMBPLAY-001) | Phoenix's PUMBILITY |
 | a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` (see PERSBRK-001) |
-| Mix Changes | the two mixes its address names, or its default pair (see MIXDIFF-002) |
+| a mix's page, and an update's | the mix its address names, and what changed from the one before it or the one picked (see MIXPAGE-004) |
 | the Sessions page | the mix of the session its address names, and otherwise the mix of the player's newest session when they have none on the mix in view (see SESSION-024) |
 | `/Pumbility/Phoenix1` | Phoenix 2's, shown only when Phoenix 2 is the mix in view (see PMBP1-001) |
 | the Phoenix recap | Phoenix's (see RECAP-001) |

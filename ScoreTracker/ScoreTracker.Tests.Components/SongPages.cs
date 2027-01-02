@@ -53,7 +53,7 @@ internal static class SongPages
                 new SongStoryLine([Phoenix2], true, [])
             ],
             MoreByItsArtists = [new SongsByAnArtist("Dreamcatcher", [.. Enumerable.Range(1, 11).Select(at => InShort($"Song {at}", "Dreamcatcher", at == 1 ? [Prime2, XX] : [Prime2, Phoenix2]))], "/Artists/dreamcatcher")],
-            CameWith = new SongsOfTheSameUpdate(Prime2, new VersionStamp(Prime2, "1.04.0", new DateOnly(2017, 5, 1), 40), false, [InShort("Cross Ray", "Doin", Prime2)])
+            CameWith = new SongsOfTheSameUpdate(Prime2, new VersionStamp(Prime2, "1.04.0", new DateOnly(2017, 5, 1), 40), false, 7, [InShort("Cross Ray", "Doin", Prime2)])
         };
     }
 }

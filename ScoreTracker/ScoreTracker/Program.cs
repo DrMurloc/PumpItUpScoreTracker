@@ -349,6 +349,8 @@ app.UseAuthorization();
 app.UseAntiforgery();
 app.UseWhen(context => context.Request.Path.StartsWithSegments(ImportScoresAddressMiddleware.Address),
     page => page.UseMiddleware<ImportScoresAddressMiddleware>());
+app.UseWhen(context => context.Request.Path.StartsWithSegments(MixChangesAddressMiddleware.Address),
+    page => page.UseMiddleware<MixChangesAddressMiddleware>());
 
 app.Use(async (context, next) =>
 {

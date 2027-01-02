@@ -30,6 +30,16 @@ public static class ChartSlugs
         return Slugify(mix.GetName());
     }
 
+    public static string PagePath(this MixEnum mix)
+    {
+        return $"/Mixes/{MixSlug(mix)}";
+    }
+
+    public static string PagePath(this VersionStamp update)
+    {
+        return $"{update.Mix.PagePath()}/{Uri.EscapeDataString(update.Version)}";
+    }
+
     private static readonly IReadOnlyDictionary<string, MixEnum> MixesBySlug =
         Enum.GetValues<MixEnum>().ToDictionary(MixSlug, m => m);
 

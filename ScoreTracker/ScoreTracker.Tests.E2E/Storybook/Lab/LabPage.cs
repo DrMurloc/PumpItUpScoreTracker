@@ -124,6 +124,7 @@ public sealed class LabPage : ComponentBase
             "Nights" => Draw.Part<Nights>(),
             "ChartList" => Draw.Part<FirstChartList>(),
             "Song" => Draw.Part<ASong>(("Address", "slam")),
+            "Mix" => Draw.Part<AMix>(("Address", "phoenix-2")),
             "SongArtist" => Draw.Part<ASongArtist>(("Address", "banya")),
             "StepArtist" => Draw.Part<AStepArtist>(("Address", "nimgo")),
             "StepArtists" => Draw.Part<FirstChartList>(("Of", ScoreTracker.Catalog.Contracts.Listed.StepArtists)),
@@ -160,6 +161,6 @@ public sealed class LabPage : ComponentBase
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" or "LiveTool" ? Draw.Part<ReconnectCard>() : Draw.Html(What is "LiveAccount" or "LiveDropped" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));
-        builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{(What is "LiveAccount" or "LiveDropped" or "ChartList" or "StepArtists" or "Song" or "SongArtist" or "StepArtist" ? TheSitesOwnStart : LikeTheSite)}""");
+        builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{(What is "LiveAccount" or "LiveDropped" or "ChartList" or "StepArtists" or "Song" or "SongArtist" or "StepArtist" or "Mix" ? TheSitesOwnStart : LikeTheSite)}""");
     }
 }

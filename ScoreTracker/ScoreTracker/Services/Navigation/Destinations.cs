@@ -122,7 +122,7 @@ public static class Destinations
             Icons.Material.Filled.Compare,
             (l, _) => new(l["Mix Changes"], l["See what moved, arrived or left between two mixes"],
                 l["Search words: mix-changes"]))
-            { MenuOrder = 5, AlsoAt = new[] { "/MixChanges/{from}/{to}" } },
+            { MenuOrder = 5, GoneWith = FeatureToggle.EveryMix, AlsoAt = new[] { "/MixChanges/{from}/{to}" } },
         new("pumbility", "/Pumbility", DestinationGroup.MyProgress,
             Icons.Material.Filled.Star,
             (l, _) => new(l["PUMBILITY"], l["What to play next to raise your PUMBILITY"],

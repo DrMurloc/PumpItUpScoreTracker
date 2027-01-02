@@ -1,0 +1,79 @@
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ShellContext Shell
+
+<SongStyles />
+<ArtistStyles />
+<MixStyles />
+<div class="sp" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
+    <PageFrame>
+        @if (_page is { } update)
+        {
+            <article class="mp">
+                <div>
+                    <WayToTheMixes Mix="update.Name.Mix" />
+                    <header class="sp-plain">
+                        <h1><span translate="no">@update.Name.Mix.GetName()</span> <i>@MixText.NameOf(update.Name)</i></h1>
+                        <p class="lead">@_text.WhatItBrought@if (update.Hardest is { } hardest) {@(" ")@InASentence.With(L["The hardest is {0}."], @<a class="sp-name" href="@hardest.CanonicalPath()" data-chart="@hardest.Id" data-mix="@hardest.Mix"><span translate="no">@hardest.Song.Name @hardest.DifficultyDisplay</span></a>)}</p>
+                        <FactsInALine Facts="Facts(update)" />
+                    </header>
+                </div>
+                @if (update.NewSongs.Count > 0)
+                {
+                    <section><SectionHead Title="@L["New songs"]" /><SongsWithCharts Songs="update.NewSongs" /></section>
+                }
+                @if (update.OlderSongs.Count > 0)
+                {
+                    <section><SectionHead Title="@L["Charts for older songs"]" /><SongsWithCharts Songs="update.OlderSongs" /></section>
+                }
+                <BeforeAndAfter Before="Beside(update.Before)" After="Beside(update.After)" />
+            </article>
+            <DetailsOverAPage @rendermode="RenderModes.Interactive" Of="Listed.Mixes" Address="@($"{Address}/{Update}")" Mix="_inView" />
+        }
+        else if (!_leadsOn)
+        {
+            <NothingAtThisAddress Address="@($"{Address}/{Update}")" />
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private MixEnum _inView;
+    private UpdatePage? _page;
+    private UpdateText _text = null!;
+    private bool _leadsOn;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Update { get; set; } = "";
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancel = HttpContext.RequestAborted;
+        _inView = await UiSettings.GetSelectedMix(cancel);
+        var found = ChartSlugs.TryParseMixSlug(Address, out var mix) ? await Mediator.Send(new GetUpdatePageQuery(mix, Update), cancel) : new UpdateAtAnAddress(null);
+        if (found.Page is { } page) (_page, _text) = (page, new UpdateText(L, page));
+        else if (found.IsTheRelease)
+        {
+            _leadsOn = true;
+            AnotherAddress.Answer(HttpContext.Response, mix.PagePath());
+        }
+        else NotFoundWithWordsOfItsOwn.Answer(HttpContext.Response);
+    }
+
+    private IEnumerable<RenderFragment> Facts(UpdatePage page)
+    {
+        yield return @<text>@(page.Name.ReleaseDate is { } day ? VersionStampText.Day(day) : L["Day unknown"])</text>;
+        yield return InASentence.With(page.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(page.Songs));
+        yield return @<a class="sp-name" href="@MixLinks.ToCharts(page.Name.Mix, _inView, $"version = {SongFilter.Quoted(page.Name.Version)}")">@InASentence.With(page.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(page.Charts))</a>;
+        yield return InASentence.With(L["{0} never seen before"], Bold(page.NeverSeenBefore));
+    }
+
+    private (string, string)? Beside(UpdateInShort? update) => update == null ? null
+        : update.IsTheRelease ? (L["{0}, release", update.Name.Mix.GetName()], update.Name.Mix.PagePath())
+        : (MixText.NameOf(update.Name), update.Name.PagePath());
+
+    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+}

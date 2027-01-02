@@ -101,6 +101,16 @@ public static class MixCapabilities
             .LastOrDefault(other => other!.Value.DisplayOrder() < mix.DisplayOrder());
     }
 
+    public static MixEnum? GetMixAfter(this MixEnum mix)
+    {
+        return MainLine.Cast<MixEnum?>().FirstOrDefault(other => other!.Value.DisplayOrder() > mix.DisplayOrder());
+    }
+
+    public static MixEnum GetMixToCompareWith(this MixEnum mix)
+    {
+        return (mix.GetMixBefore() ?? mix.GetMixAfter())!.Value;
+    }
+
     public static bool HasTheOldScale(this MixEnum mix)
     {
         return MixProfiles.For(mix).HasTheOldScale;

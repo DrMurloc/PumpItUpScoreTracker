@@ -595,6 +595,7 @@ page MUST NOT, since each list has sorts of its own.
 | Songs | `/Songs` | when one of the song's charts does |
 | Song Artists | `/Artists` | when one of the person's songs does |
 | Step Artists | `/StepArtists` | when one of the charts they stepped does |
+| Mixes | `/Mixes` | always: nothing is asked of this list, and what was asked before stays in its links to the others |
 
 #### Scenario: from charts to songs
 - **GIVEN** a visitor has typed "slam" on `/Charts` with Phoenix 2 in view, which leaves 37 charts of 6 songs

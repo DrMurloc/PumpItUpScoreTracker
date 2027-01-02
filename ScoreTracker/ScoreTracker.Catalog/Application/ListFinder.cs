@@ -15,8 +15,8 @@ internal sealed class ListFinder(PqlFactReader filters, ChartNameReader names)
         var typed = await names.Find(asked.Text, mixes, of, cancellationToken);
         var context = PqlContext.OfEveryMix(mixes, await Player(asked, filter, mixes, cancellationToken), asked.UserId, cancellationToken, of, typed.People);
         var search = new ChartListSearch(context, filter, typed.Charts);
-        var eachList = new Dictionary<Listed, int>();
-        foreach (var list in Enum.GetValues<Listed>())
+        var eachList = new Dictionary<Listed, int> { [Listed.Mixes] = Enum.GetValues<MixEnum>().Length };
+        foreach (var list in Enum.GetValues<Listed>().Except(eachList.Keys.ToArray()))
         {
             var there = list == of ? typed : await names.Find(asked.Text, mixes, list, cancellationToken);
             var found = list == of || there.Charts == null ? search.Found : new ChartListSearch(context, filter, there.Charts).Found;

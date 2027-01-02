@@ -34,12 +34,14 @@
     {
         if (SongFacts.SpeedOf(song.Song, L) is { } speed) yield return InASentence.With(L["{0} BPM"], @<b>@speed</b>);
         yield return InASentence.With(song.Charts.Count == 1 ? L["{0} chart"] : L["{0} charts"], @<b>@song.Charts.Count</b>);
-        yield return @<text>@Stood(song)</text>;
+        yield return Stood(song);
     }
 
-    private string Stood(SongItem song)
+    private RenderFragment Stood(SongItem song)
     {
         var (first, last) = (song.Mixes.MinBy(mix => mix.DisplayOrder()), song.Mixes.MaxBy(mix => mix.DisplayOrder()));
-        return first == last ? first.GetName() : song.Mixes.Contains(Mix) ? L["{0} to now", first.GetName()] : L["{0} to {1}", first.GetName(), last.GetName()];
+        return first == last ? Named(first) : song.Mixes.Contains(Mix) ? InASentence.With(L["{0} to now"], Named(first)) : InASentence.With(L["{0} to {1}"], Named(first), Named(last));
     }
+
+    private static RenderFragment Named(MixEnum mix) => @<a class="sp-name" href="@mix.PagePath()" translate="no">@mix.GetName()</a>;
 }

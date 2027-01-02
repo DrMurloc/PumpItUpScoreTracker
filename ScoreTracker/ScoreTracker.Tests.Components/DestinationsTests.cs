@@ -57,22 +57,22 @@ public sealed class DestinationsTests
     private static readonly Dictionary<MixEnum, string> MenuOfASignedInPlayer = new()
     {
         [MixEnum.Phoenix2] =
-            "tier-lists charts official-leaderboards-popularity chart-randomizer mix-changes phoenix-score-calculator " +
+            "tier-lists charts official-leaderboards-popularity chart-randomizer phoenix-score-calculator " +
             "pumbility-calculator lifebar-calculator pumbility pumbility-pumbility-breakdown import-scores my-sessions " +
             "titles my-2026-recap weekly-charts communities march-of-murlocs rivals piu-scores-leaderboards-overview " +
             "piu-scores-leaderboards-rankings piu-scores-leaderboards-weekly-daily " +
             "piu-scores-leaderboards-by-the-numbers official-leaderboards-this-week official-leaderboards-rankings " +
             "official-leaderboards-players official-leaderboards-what-it-takes community-tools discord about",
         [MixEnum.Rise] =
-            "tier-lists charts chart-randomizer mix-changes lifebar-calculator pumbility pumbility-pumbility-breakdown " +
+            "tier-lists charts chart-randomizer lifebar-calculator pumbility pumbility-pumbility-breakdown " +
             "import-scores my-sessions titles my-2026-recap weekly-charts communities rivals piu-scores-leaderboards-overview " +
             "piu-scores-leaderboards-rankings piu-scores-leaderboards-weekly-daily " +
             "piu-scores-leaderboards-by-the-numbers community-tools discord about",
         [MixEnum.XX] =
-            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions titles my-2026-recap " +
+            "tier-lists charts chart-randomizer lifebar-calculator upload-xx-scores my-sessions titles my-2026-recap " +
             "communities rivals piu-scores-leaderboards-rankings community-tools discord about",
         [MixEnum.Prime2] =
-            "tier-lists charts chart-randomizer mix-changes lifebar-calculator upload-xx-scores my-sessions my-2026-recap " +
+            "tier-lists charts chart-randomizer lifebar-calculator upload-xx-scores my-sessions my-2026-recap " +
             "communities rivals piu-scores-leaderboards-rankings community-tools discord about"
     };
 
@@ -108,6 +108,17 @@ public sealed class DestinationsTests
 
         Assert.Equal(new[] { "rivals", "community-tools" }, menu.Where(d => d.NeedsAccount).Select(d => d.Id));
         Assert.Equal("titles", Assert.Single(menu, d => d.Group == DestinationGroup.MyProgress).Id);
+    }
+
+    [Theory]
+    [Trait("Verifies", "NAV-023")]
+    [Trait("Verifies", "TOGGLE-003")]
+    [MemberData(nameof(MenuMixes))]
+    public void MixChangesKeepsItsPlaceInTheMenuOfWhoDoesntSeeTheMixesPages(MixEnum mix)
+    {
+        var menu = Destinations.Menu(mix, Player with { Sees = toggle => toggle != FeatureToggle.EveryMix }).Select(d => d.Id);
+
+        Assert.Equal(MenuOfASignedInPlayer[mix].Replace("chart-randomizer ", "chart-randomizer mix-changes ").Split(' '), menu);
     }
 
     [Theory]

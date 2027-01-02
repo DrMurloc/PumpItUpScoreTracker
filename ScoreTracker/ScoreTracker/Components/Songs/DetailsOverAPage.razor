@@ -72,6 +72,12 @@
             return;
         }
 
+        if (Of == Listed.Mixes)
+        {
+            (_charts, _page) = (await ReadChartsOfAMixAsync(asked), $"/Mixes/{Address}");
+            return;
+        }
+
         var look = ArtistAddress.Read(Address, QueryHelpers.ParseQuery(asked));
         var reader = look.Filter != null && CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
         if (Of == Listed.SongArtists)
@@ -81,6 +87,15 @@
         }
         else if ((await Mediator.Send(new GetStepArtistQuery(Address, Mix, reader) { Mixes = look.Mixes, Filter = look.Filter, Way = look.Way })).Page is { } stepArtist)
             (_charts, _page) = (stepArtist.MostPlayed.Select(each => each.Chart).ToArray(), stepArtist.Address);
+    }
+
+    private async Task<IReadOnlyList<Chart>> ReadChartsOfAMixAsync(string? asked)
+    {
+        var at = Address.Split('/', 2);
+        if (!ChartSlugs.TryParseMixSlug(at[0], out var mix)) return [];
+        if (at.Length > 1) return (await Mediator.Send(new GetUpdatePageQuery(mix, at[1]))).Page is { } update ? update.NewSongs.Concat(update.OlderSongs).SelectMany(song => song.Charts).ToArray() : [];
+        var look = MixAddress.Read(mix, QueryHelpers.ParseQuery(asked));
+        return (await Mediator.Send(new GetMixPageQuery(mix, null) { ComparedWith = look.ComparedWith, Show = look.Show })).Changed is { } changed ? ChartFolders.InTheirOrder(changed, L).ToArray() : [];
     }
 
     private async Task DrawYoursAgainAsync()

@@ -83,10 +83,9 @@ internal sealed class SongStory
         if (mix.HasTheOldScale()) yield return InOrder(SongEvent.Rerated, moved);
         else
         {
-            var onOneScale = moved.Where(chart => !chart.Before!.Mix.HasTheOldScale()).ToArray();
-            yield return InOrder(SongEvent.NewScale, moved.Except(onOneScale));
-            yield return InOrder(SongEvent.Uprated, onOneScale.Where(chart => chart.Chart.Level > chart.Before!.Level));
-            yield return InOrder(SongEvent.Downrated, onOneScale.Where(chart => chart.Chart.Level < chart.Before!.Level));
+            yield return InOrder(SongEvent.NewScale, moved.Where(chart => LevelChange.Between(chart.Before!, chart.Chart) == null));
+            yield return InOrder(SongEvent.Uprated, moved.Where(chart => LevelChange.Between(chart.Before!, chart.Chart) > 0));
+            yield return InOrder(SongEvent.Downrated, moved.Where(chart => LevelChange.Between(chart.Before!, chart.Chart) < 0));
         }
 
         if (_before is { } before)
@@ -100,8 +99,7 @@ internal sealed class SongStory
 
     private static bool IsAnotherLevel(Chart before, Chart now)
     {
-        return before.Type != ChartType.CoOp && (before.Mix.HasTheOldScale() != now.Mix.HasTheOldScale() ||
-                                                 before.Slot != now.Slot || before.Level != now.Level);
+        return before.Type != ChartType.CoOp && LevelChange.Between(before, now) != 0;
     }
 
     private static SongStoryEvent Event(SongEvent what, MixEnum mix, IEnumerable<ChartLineage> charts)

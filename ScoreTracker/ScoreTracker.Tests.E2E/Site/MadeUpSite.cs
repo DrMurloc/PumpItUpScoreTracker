@@ -20,6 +20,7 @@ public sealed class MadeUpSite(E2EAppFixture fixture)
 {
     public const string Song = "Bbooooooooooooooooooooooooooooooooooooooooooooom";
     public const string Artist = "Somebody Who Made Songs And Their Steps Too";
+    public const string Update = "1.01.0";
     public const string LongName = "LONGNAMELONGNAMELONGNAMELONGNAMELONGNAMELON";
     public const string RivalCode = "MADEUP42";
     public const string Community = "Nuestra comunidad de Pump It Up en Latinoamerica";
@@ -77,6 +78,9 @@ public sealed class MadeUpSite(E2EAppFixture fixture)
 
         await SqlAsync($"UPDATE [scores].[Song] SET [Artist] = {Artist} WHERE [Name] IN ('Napalm', 'Bad Apple')");
         await SqlAsync($"UPDATE [scores].[Chart] SET [StepArtist] = {Artist} WHERE [SongId] IN (SELECT [Id] FROM [scores].[Song] WHERE [Artist] = {Artist})");
+
+        await Seed.SeedUpdateAsync(Mix, "1.00.0", new DateOnly(2026, 7, 9), 10, [.. _charts.SkipLast(1)]);
+        await Seed.SeedUpdateAsync(Mix, Update, null, 20, _charts[^1]);
 
         await SeedPlayersAsync();
         await SeedPlaysAsync();

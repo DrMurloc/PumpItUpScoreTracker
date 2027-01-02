@@ -4,7 +4,7 @@
         {
             <div @key="mix.Mix" class="col">
                 <div class="pile" style="--rows:@Math.Min(Rows, mix.Songs.Count)">@foreach (var song in mix.Songs) {<a @key="song.Song" href="@song.Song.PagePath()" aria-label="@song.Song.Name" data-tip="@song.Song.Name" data-gone="@(song.IsOnTheMix ? null : "")"><Jacket Song="song.Song" Shape="JacketShape.Cover" /></a>}</div>
-                <p class="of"><b>@mix.Songs.Count</b>@(" ")<span>@mix.Mix.GetShortName()</span>@(" ")<small>@YearOf(mix.Mix)</small></p>
+                <a class="of" href="@mix.Mix.PagePath()"><b>@mix.Songs.Count</b>@(" ")<span>@mix.Mix.GetShortName()</span>@(" ")<small>@YearOf(mix.Mix)</small></a>
             </div>
         }
     </div>

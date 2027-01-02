@@ -45,7 +45,7 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 | Weekly Charts | `/WeeklyCharts` |
 | Sessions | `/Player/{UserIdParam:guid}/Sessions` (what each part waits for is in SESSION-025) |
 | Tier Lists, for a visitor who is not signed in | `/TierLists`, `/TierLists/{ChartTypeRoute}/{LevelRoute}` (what each part waits for is in TIERS-028) |
-| Mix Changes | `/MixChanges`, `/MixChanges/{FromSlug}/{ToSlug}` (what each part waits for is in MIXDIFF-016) |
+| Mixes | `/Mixes`, `/Mixes/{mix}`, `/Mixes/{mix}/{version}` (see MIXPAGE-010) |
 | PIU Scores Leaderboards | `/Leaderboards`, `/Leaderboards/Rankings`, `/Leaderboards/Challenges`, `/Leaderboards/Numbers`, `/Leaderboards/Numbers/{Number}`, `/Leaderboards/HowItsCounted` |
 | PUMBILITY Calculator | `/PumbilityCalculator`, `/PumbilityCalculator/{MixSlug}` (see PMBCALC-005) |
 | Phoenix Score Calculator | `/PhoenixCalculator`, `/PhoenixCalculator/{MixSlug}` (see PSCALC-006) |
@@ -200,8 +200,8 @@ cannot answer (the chart page's: see CPAGE-003).
 
 | Address | Answers instead |
 |---|---|
-| `/Songs/{song}`, `/Artists/{artist}` or `/StepArtists/{artist}` for a name there isn't | still not found, with "Nothing at this address" and a way to all songs in place of the 404 page |
-| `/MixChanges/{from}/{to}` with a slug that names no mix | its default pair (see MIXDIFF-002) |
+| `/Songs/{song}`, `/Artists/{artist}`, `/StepArtists/{artist}`, `/Mixes/{mix}` or `/Mixes/{mix}/{version}` for a name there isn't | still not found, with "Nothing at this address" and a way to all songs in place of the 404 page |
+| `/MixChanges/{from}/{to}` with a slug that names no mix | the page of the mix in view (see MIXPAGE-009) |
 | `/Randomizer/Live/{Slug}` for a draw that does not exist | its own message, as a page that succeeded (see SPECTATE-008) |
 | `/Tournament/{TournamentId}/Match/{Slug}` for a match that does not exist | the tournament's page (see TDRAW-021) |
 | `/MarchOfMurlocs/{SeasonId}` or `/MarchOfMurlocs/Session/{id}` for one that does not exist | as a page that succeeded (see MOM-022, MOMBRK-001) |

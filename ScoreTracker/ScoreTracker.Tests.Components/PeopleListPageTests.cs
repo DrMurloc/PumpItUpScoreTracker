@@ -61,7 +61,7 @@ public sealed class PeopleListPageTests : ComponentTestBase
                 new PersonInAList("NIMGO", "/StepArtists/nimgo", 4) { From = 2014, To = 2026, Levels = new Dictionary<(ChartType, int), int> { [(ChartType.Single, 1)] = 1, [(ChartType.Single, 20)] = 2, [(ChartType.HalfDouble, 20)] = 1 } },
                 new PersonInAList("MANWOL", "/Songs/beat", 1) { OnlySong = ASong("Beat", "Somebody"), From = 2016, To = 2016 }
             ];
-        return new PeopleListPage(people, 300, 1, people[0].Made) { Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 86, [Listed.SongArtists] = 300, [Listed.StepArtists] = 9 } };
+        return new PeopleListPage(people, 300, 1, people[0].Made) { Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 86, [Listed.SongArtists] = 300, [Listed.StepArtists] = 9, [Listed.Mixes] = 33 } };
     }
 
     private IRenderedComponent<FirstChartList> First(Listed of, string query = "")
@@ -161,7 +161,7 @@ public sealed class PeopleListPageTests : ComponentTestBase
     {
         var tabs = First(Listed.SongArtists).FindAll(".cl-tabs > a");
 
-        Assert.Equal(["/Charts", "/Songs", "/Artists", "/StepArtists?"], tabs.Select(tab => tab.GetAttribute("href")));
+        Assert.Equal(["/Charts", "/Songs", "/Artists", "/StepArtists?", "/Mixes"], tabs.Select(tab => tab.GetAttribute("href")));
         Assert.Equal("/StepArtists?Filter=level = S20", Decoded(First(Listed.StepArtists, "?Filter=level = S20").Find(".cl-tabs > [aria-current]").GetAttribute("href")));
     }
 

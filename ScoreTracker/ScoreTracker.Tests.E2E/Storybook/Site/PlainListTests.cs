@@ -38,7 +38,6 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
     private Task<string[]> SeenAsync() => Page.EvaluateAsync<string[]>("window.seen");
 
     [Theory]
-    [Trait("Verifies", "MIXDIFF-016")]
     [Trait("Verifies", "TIERS-028")]
     [InlineData(Engine.Chrome, "LivePlainList")]
     [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
@@ -68,7 +67,6 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "MIXDIFF-016")]
     [Trait("Verifies", "TIERS-028")]
     [InlineData(Engine.Chrome, "LivePlainList")]
     [InlineData(Engine.Chrome, "LivePlainListOfTiers")]

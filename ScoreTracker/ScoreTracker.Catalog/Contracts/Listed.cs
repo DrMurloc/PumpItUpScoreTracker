@@ -5,5 +5,6 @@ public enum Listed
     Charts,
     Songs,
     SongArtists,
-    StepArtists
+    StepArtists,
+    Mixes
 }

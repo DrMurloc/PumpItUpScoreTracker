@@ -37,7 +37,7 @@
                 }
                 @if (page.CameWith is { Songs.Count: > 0 } update)
                 {
-                    <section><SectionHead Title="@L["Came with {0}", NameOf(update)]">@if (update.Update?.ReleaseDate is { } day) {<small>@VersionStampText.Day(day)</small>}</SectionHead><SongsInARow Songs="update.Songs" Note="ByWhom" /></section>
+                    <section><SectionHead Title="@L["Came with {0}", NameOf(update)]"><ChildContent>@if (update.Update?.ReleaseDate is { } day) {<small>@VersionStampText.Day(day)</small>}</ChildContent><Actions>@if (update.IsTheMixsFirst) {<TextLink Href="@update.Mix.PagePath()">@L["The whole mix"]</TextLink>} else {<TextLink Href="@update.Update!.PagePath()">@L["All {0} songs", update.SongsInAll.ToString("N0")]</TextLink>}</Actions></SectionHead><SongsInARow Songs="update.Songs" Note="ByWhom" /></section>
                 }
                 @if (page.MoreByItsArtists.Where(theirs => theirs.Songs.Count == 0).Select(theirs => theirs.Artist.ToString()).ToArray() is { Length: > 0 } alone)
                 {
@@ -95,6 +95,6 @@
     private static string NameOf(SongsOfTheSameUpdate update)
     {
         var mix = update.Mix.GetName();
-        return update.IsTheMixsFirst ? mix : $"{mix} {VersionStampText.Patch(update.Update!) ?? update.Update!.Version}";
+        return update.IsTheMixsFirst ? mix : $"{mix} {MixText.NameOf(update.Update!)}";
     }
 }

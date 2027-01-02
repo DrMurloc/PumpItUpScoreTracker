@@ -46,7 +46,7 @@ public sealed record SongsAtAnAddress(KnownMixes Known, SongPage? Page, IReadOnl
 public sealed record SongsByAnArtist(Name Artist, IReadOnlyList<SongInShort> Songs, string? Address = null);
 
 [ExcludeFromCodeCoverage]
-public sealed record SongsOfTheSameUpdate(MixEnum Mix, VersionStamp? Update, bool IsTheMixsFirst, IReadOnlyList<SongInShort> Songs);
+public sealed record SongsOfTheSameUpdate(MixEnum Mix, VersionStamp? Update, bool IsTheMixsFirst, int SongsInAll, IReadOnlyList<SongInShort> Songs);
 
 public enum SongRarityKind
 {

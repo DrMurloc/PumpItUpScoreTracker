@@ -1,0 +1,15 @@
+<ol class="mp-updates">
+    @foreach (var update in Updates.Reverse())
+    {
+        <li @key="update.Name">
+            <a href="@(update.IsTheRelease ? update.Name.Mix.PagePath() : update.Name.PagePath())">
+                <b>@(update.IsTheRelease ? L["Release"] : MixText.NameOf(update.Name))</b>@(" ")<small>@(update.Name.ReleaseDate is { } day ? VersionStampText.Day(day) : L["Day unknown"])</small>@(" ")<span class="n">@MixText.HowMuch(update.Songs, update.Charts, L)</span>
+                <span class="mp-fan">@foreach (var song in update.Pictures) {<Jacket @key="song" Song="song" Size="ArtSize.Row" />}</span>
+            </a>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<UpdateInShort> Updates { get; set; } = [];
+}
