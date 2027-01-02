@@ -554,7 +554,7 @@ public sealed class ChartListPageTests : ComponentTestBase
     public void TheWideTableHasTheColumnsItKnowsAndEachHeadIsALink()
     {
         Shows(UiDensity.Table);
-        Finds(A("Bee", best: APassOf(971_204)), A("Moonlight") with { Nps = null });
+        Finds(A("Bee", best: APassOf(971_204)), A("Solfeggietto", more: chart => chart.WithArtist("Unknown")) with { Nps = null });
 
         var page = First("?Sort=NPS");
 
@@ -565,6 +565,7 @@ public sealed class ChartListPageTests : ComponentTestBase
         Assert.Equal("/Charts?Sort=Newest content", Uri.UnescapeDataString(heads[3].QuerySelector("a")!.GetAttribute("href")!).Replace('+', ' '));
         Assert.Null(heads[4].QuerySelector("a"));
         Assert.Equal(["7.3", "–"], page.FindAll(".cl-table tbody tr").Select(row => row.Children[7].TextContent.Trim()));
+        Assert.Equal(["BanYa", ""], page.FindAll(".cl-table .cl-song small").Select(artist => artist.TextContent.Trim()));
         Assert.NotEmpty(page.FindAll(".cl-table .piu-plate"));
     }
 

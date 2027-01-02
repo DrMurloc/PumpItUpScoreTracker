@@ -1,3 +1,4 @@
+@using ScoreTracker.Domain.Services
 <div class="cl-table"><Table T="ChartSearchResult" Label="@ListHead.Title(L, List)" Items="Charts" Columns="_columns" RowHref="result => result.Chart.CanonicalPath()" Sort="_sort" SortHref="pressed => List.Asked.SortedBy(_sortOf[pressed.Name]).Written" /></div>
 
 @code {
@@ -46,7 +47,7 @@
 
     private RenderFragment Level(ChartSearchResult result) => @<span data-chart="@result.Chart.Id"><span class="piu-hide">@result.Chart.Song.Name, </span><ScoreTracker.Components.DifficultyBubble Chart="result.Chart" Mix="result.Chart.Mix" NamesItsType="true" />@if (List.NamesTheMixOf(result.Chart)) {<small class="cl-on" translate="no">@result.Chart.Mix.GetShortName()</small>}</span>;
 
-    private RenderFragment Song(ChartSearchResult result) => @<span class="cl-song"><Jacket Song="result.Chart.Song" /><span class="who"><b translate="no">@SongTitle.WithItsCut(result.Chart.Song, L)</b><small>@if (List.Theirs.ToDo.Contains(result.Chart.Id)) {<Icon Name="IconName.ToDo" Label="@L["To Do"]" />}<span translate="no">@result.Chart.Song.Artist</span></small></span></span>;
+    private RenderFragment Song(ChartSearchResult result) => @<span class="cl-song"><Jacket Song="result.Chart.Song" /><span class="who"><b translate="no">@SongTitle.WithItsCut(result.Chart.Song, L)</b><small>@if (List.Theirs.ToDo.Contains(result.Chart.Id)) {<Icon Name="IconName.ToDo" Label="@L["To Do"]" />}@if (result.Chart.Song.Artist != Artists.NoCredit) {<span translate="no">@result.Chart.Song.Artist</span>}</small></span></span>;
 
     private RenderFragment From(ChartSearchResult result) => @<span class="piu-from" data-new="@(result.Chart.OriginalMix == result.Chart.Mix ? "" : null)">@(result.Chart.OriginalMix == result.Chart.Mix ? L["Charts: New"] : L["Charts: From {0}", result.Chart.OriginalMix.GetShortName()])</span>;
 
