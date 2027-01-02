@@ -59,7 +59,7 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
 
         var passTier = await TierCategory(mix, "Pass Count", chartId, cancellationToken);
         var scoreTier = await TierCategory(mix, "Scores", chartId, cancellationToken);
-        var letters = (await _charts.GetChartLetterGradeDifficulties(new[] { chartId }, cancellationToken))
+        var letters = (await _charts.GetChartLetterGradeDifficulties(mix, new[] { chartId }, cancellationToken))
             .FirstOrDefault();
         var letterPercentiles = letters?.Percentiles
             .ToDictionary(kv => kv.Key, kv => kv.Value / 100.0);

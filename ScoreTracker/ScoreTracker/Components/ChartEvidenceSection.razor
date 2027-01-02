@@ -145,13 +145,13 @@
     [Parameter]
     public Guid ChartId { get; set; }
 
-    [Parameter]
-    public MixEnum Mix { get; set; } = MixEnum.Phoenix;
+    [Parameter] [EditorRequired]
+    public MixEnum Mix { get; set; }
 
     private Chart? Chart { get; set; }
     private IReadOnlyList<ChartVerdictFacet>? Facets { get; set; }
 
-    private sealed record LetterPoint(string Label, double Percentile);
+    internal sealed record LetterPoint(string Label, double Percentile);
 
     internal sealed record PlatePoint(string Label, int Count);
 
@@ -214,7 +214,7 @@
         Facets = await Mediator.Send(new GetChartVerdictQuery(ChartId, Mix));
         var palette = MixThemes.PaletteFor(Mix);
 
-        var letters = (await Mediator.Send(new GetChartLetterDifficultiesQuery(new[] { Chart.Id })))
+        var letters = (await Mediator.Send(new GetChartLetterDifficultiesQuery(Mix, new[] { Chart.Id })))
             .TryGetValue(Chart.Id, out var percentiles)
             ? percentiles
             : null;

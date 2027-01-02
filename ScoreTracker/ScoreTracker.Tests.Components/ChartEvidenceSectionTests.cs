@@ -41,7 +41,35 @@ public sealed class ChartEvidenceSectionTests : ComponentTestBase
         Assert.Equal(new[] { "RG", "FG", "TG", "MG", "SG", "EG", "UG", "PG" }.Select(MixThemes.PlateHex), colors);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix, "AAA 20", "S 45", "SS 85")]
+    [InlineData(MixEnum.Phoenix2, "AAA 60", "S 65", "SS 70")]
+    [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "CSTATS-003")]
+    [Trait("Verifies", "CSTATS-006")]
+    public void TheLetterGradesDrawnAreThoseOfTheMixTheChartIsShownOn(MixEnum mix, params string[] drawn)
+    {
+        var cut = Shown(mix, letters: new()
+        {
+            [MixEnum.Phoenix] = new() { [ParagonLevel.SS] = 85, [ParagonLevel.AAA] = 20, [ParagonLevel.S] = 45 },
+            [MixEnum.Phoenix2] = new() { [ParagonLevel.SS] = 70, [ParagonLevel.AAA] = 60, [ParagonLevel.S] = 65 }
+        });
+
+        Assert.Equal(drawn, cut.FindComponents<ApexCharts.ApexPointSeries<ChartEvidenceSection.LetterPoint>>()
+            .SelectMany(graph => graph.Instance.Items).Select(point => $"{point.Label} {point.Percentile}"));
+    }
+
     private (string[] Bars, string[] Colors) PlatesDrawn(MixEnum mix, params (PhoenixPlate? Plate, int Passes)[] bests)
+    {
+        var cut = Shown(mix, bests);
+
+        var bars = cut.FindComponent<ApexCharts.ApexPointSeries<ChartEvidenceSection.PlatePoint>>().Instance;
+        var graph = cut.FindComponent<ApexCharts.ApexChart<ChartEvidenceSection.PlatePoint>>().Instance;
+        return (bars.Items.Select(p => $"{p.Label} {p.Count}").ToArray(), graph.Options.Colors.ToArray());
+    }
+
+    private IRenderedComponent<ChartEvidenceSection> Shown(MixEnum mix, (PhoenixPlate? Plate, int Passes)[]? bests = null,
+        Dictionary<MixEnum, Dictionary<ParagonLevel, double>>? letters = null)
     {
         var chart = new Chart(Guid.NewGuid(), mix,
             new Song("Bee", SongType.Arcade, new Uri("https://piu.test/art.png"), TimeSpan.FromMinutes(2), "BanYa",
@@ -52,20 +80,19 @@ public sealed class ChartEvidenceSectionTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetChartVerdictQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartVerdictFacet>());
         Mediator.Setup(m => m.Send(It.IsAny<GetChartLetterDifficultiesQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyDictionary<ParagonLevel, double>>());
+            .ReturnsAsync((GetChartLetterDifficultiesQuery asked, CancellationToken _) =>
+                letters?.GetValueOrDefault(asked.Mix) is { } kept
+                    ? new Dictionary<Guid, IReadOnlyDictionary<ParagonLevel, double>> { [chart.Id] = kept }
+                    : new Dictionary<Guid, IReadOnlyDictionary<ParagonLevel, double>>());
         Mediator.Setup(m => m.Send(new GetPhoenixScoresForChartQuery(chart.Id, mix), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(bests.SelectMany(b => Enumerable.Range(0, b.Passes).Select(_ =>
+            .ReturnsAsync((bests ?? []).SelectMany(b => Enumerable.Range(0, b.Passes).Select(_ =>
                 new UserPhoenixScore(Guid.NewGuid(), chart.Id, "Player", 970_000, b.Plate, false))).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayersStatsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
         this.RenderInteractive();
 
-        var cut = RenderComponent<ChartEvidenceSection>(p => p
+        return RenderComponent<ChartEvidenceSection>(p => p
             .Add(c => c.ChartId, chart.Id)
             .Add(c => c.Mix, mix));
-
-        var bars = cut.FindComponent<ApexCharts.ApexPointSeries<ChartEvidenceSection.PlatePoint>>().Instance;
-        var graph = cut.FindComponent<ApexCharts.ApexChart<ChartEvidenceSection.PlatePoint>>().Instance;
-        return (bars.Items.Select(p => $"{p.Label} {p.Count}").ToArray(), graph.Options.Colors.ToArray());
     }
 }

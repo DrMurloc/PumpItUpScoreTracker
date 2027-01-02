@@ -3,6 +3,7 @@ using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Data.Repositories;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -523,6 +524,34 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         var catalog = await BuildRepository().GetCatalog();
 
         Assert.Equal(MixEnum.Phoenix, Assert.Single(Assert.Single(catalog.Charts).On).Mix);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-009")]
+    [Trait("Verifies", "SCLVL-013")]
+    public async Task TwoMixesRunningSideBySideOverANewChartEachKeepTheirOwnDifficultyByLetter()
+    {
+        var chartId = Guid.NewGuid();
+        var repository = BuildRepository();
+
+        await Task.WhenAll(WorkedOut(MixEnum.Phoenix, 20, 1.5), WorkedOut(MixEnum.Phoenix2, 80, 6));
+        await WorkedOut(MixEnum.Phoenix, 30, 2);
+
+        Assert.Equal((30, 2), await Kept(MixEnum.Phoenix));
+        Assert.Equal((80, 6), await Kept(MixEnum.Phoenix2));
+        Assert.Empty(await repository.GetChartLetterGradeDifficulties(MixEnum.XX, [chartId], CancellationToken.None));
+
+        Task WorkedOut(MixEnum mix, double percentile, double weight) => repository.UpdateChartLetterDifficulties(mix,
+            [
+                new ChartLetterGradeDifficulty(chartId, new Dictionary<ParagonLevel, double> { [ParagonLevel.S] = percentile },
+                    new Dictionary<ParagonLevel, double> { [ParagonLevel.S] = weight })
+            ], CancellationToken.None);
+
+        async Task<(double, double)> Kept(MixEnum mix)
+        {
+            var kept = Assert.Single(await repository.GetChartLetterGradeDifficulties(mix, [chartId], CancellationToken.None));
+            return (kept.Percentiles[ParagonLevel.S], kept.WeightedSum[ParagonLevel.S]);
+        }
     }
 
     [Fact]

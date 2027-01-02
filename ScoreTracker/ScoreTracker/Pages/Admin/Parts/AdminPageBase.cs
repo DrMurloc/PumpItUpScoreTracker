@@ -98,7 +98,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 
     public Task PutAwayAsync(LosingTool losing) => PutAwayAsync(losing.Tool.Key, losing.Share);
 
-    public Task PutAwayAsync(TransientIssue issue) => PutAwayAsync(issue.Key, issue.TimesItsUsualDay);
+    public Task PutAwayAsync(TransientIssue issue) => PutAwayAsync(issue.Key, issue.Amount);
 
     public Task ShowAgainAsync(IReadOnlyList<LosingTool> putAway) => ShowAgainAsync(putAway.Select(each => each.Tool.Key).ToArray());
 

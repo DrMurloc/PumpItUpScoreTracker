@@ -53,7 +53,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
         await _respawner.ResetAsync(connection);
     }
 
-    public async Task<IDbContextFactory<ChartAttemptDbContext>> CreateMigratedDatabaseAsync()
+    public async Task<IDbContextFactory<ChartAttemptDbContext>> CreateMigratedDatabaseAsync(string? upTo = null)
     {
         var connectionString = new SqlConnectionStringBuilder(ConnectionString)
         {
@@ -65,7 +65,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
         IDbContextFactory<ChartAttemptDbContext> factory = new TestDbContextFactory(options);
 
         await using var context = await factory.CreateDbContextAsync();
-        await context.Database.MigrateAsync();
+        await context.Database.MigrateAsync(upTo);
         return factory;
     }
 
